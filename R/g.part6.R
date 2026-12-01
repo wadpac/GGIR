@@ -30,21 +30,26 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
   # Identify correct subfolder
   expected_ts_path = paste0(metadatadir, "/meta/ms5.outraw/", params_phyact[["part6_threshold_combi"]])
   expected_ms5raw_path = paste0(metadatadir, "/meta/ms5.outraw")
+  time_series_pattern = "[.](RData|csv)$"
   if (!dir.exists(expected_ts_path)) {
     if (!dir.exists(expected_ms5raw_path)) {
       stop("\nPath ", expected_ms5raw_path, " does not exist", call. = FALSE)
-    } else {
-      subDirs = list.dirs(expected_ms5raw_path)
-      if (length(subDirs) > 0) {
-        expected_ts_path = paste0(expected_ms5raw_path, "/", subDirs[1])
-        warning(paste0("\nThreshold combi ", params_phyact[["part6_threshold_combi"]],
-                       " in time series ouput. Instead now using", subDirs[1]), call. = FALSE)
-      } else {
-        stop(paste0("\nNo subfolders found inside ", expected_ms5raw_path), call. = FALSE)
-      }
     }
+    subdirs = list.dirs(expected_ms5raw_path, recursive = FALSE)
+    subdirs = subdirs[basename(subdirs) != "sib.reports"]
+    has_series = vapply(subdirs, function(path) {
+      length(dir(path, pattern = time_series_pattern, ignore.case = TRUE)) > 0
+    }, logical(1))
+    if (!any(has_series)) {
+      stop("\nNo time series found in subfolders of ", expected_ms5raw_path, call. = FALSE)
+    }
+    expected_ts_path = subdirs[which(has_series)[1]]
+    fallback = basename(expected_ts_path)
+    warning("\nThreshold combination ", params_phyact[["part6_threshold_combi"]],
+            " not found in time series output. Using ", fallback, " instead.", call. = FALSE)
+    params_phyact[["part6_threshold_combi"]] = fallback
   }
-  fnames.ms5raw = dir(expected_ts_path)
+  fnames.ms5raw = dir(expected_ts_path, pattern = time_series_pattern, ignore.case = TRUE)
   # It can be that the use stored rdata and csv files
   # only use rdata in that case
   getExt = function(x) {
@@ -99,8 +104,9 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
                                     fnames.ms5raw, ffdone, EXT, verbose,
                                     params_general = c(), params_phyact = c(), params_247 = c(),
                                     params_cleaning = c()) {
+    milestone_name = paste0(gsub("[.]csv|[.]RData", "", fnames.ms5raw[i]), ".RData")
     if (length(ffdone) > 0) {
-      if (length(which(ffdone == fnames.ms5raw[i])) > 0) {
+      if (length(which(ffdone == milestone_name)) > 0) {
         skip = 1 #skip this file because it was analysed before")
       } else {
         skip = 0 #do not skip this file
@@ -133,6 +139,9 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
         Lnames = data.table::fread(file = legendfile)$class_name
         mdat = data.table::fread(file = paste0(metadatadir, "/meta/ms5.outraw/", 
                                                params_phyact[["part6_threshold_combi"]],  "/", fnames.ms5raw[i]), data.table = FALSE)
+        # Part 5 stores only numeric timestamps in CSV time series.
+        mdat$time = mdat$timestamp = as.POSIXct(mdat$timenum, origin = "1970-01-01",
+                                                tz = params_general[["desiredtz"]])
         filename = fnames.ms5raw[i]
       }
       nfeatures = 200
@@ -575,10 +584,8 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
           if (length(GGIRversion) != 1) GGIRversion = sessionInfo()$otherPkgs$GGIR$Version
         }
         output_part6$GGIRversion = GGIRversion
-        save(output_part6, cosinor_ts, GGIRversion, file = paste0(metadatadir,
-                                                                  ms6.out, "/", gsub(pattern = "[.]csv|[.]RData",
-                                                                                     replacement = "",
-                                                                                     x = fnames.ms5raw[i]), ".RData"))
+        save(output_part6, cosinor_ts, GGIRversion,
+             file = paste0(metadatadir, ms6.out, "/", milestone_name))
       }
       rm(output_part6, summary)
     }
@@ -643,7 +650,7 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
       on.exit(parallel::stopCluster(cl))
       for (oli in 1:length(output_list)) { # logged error and warning messages
         if (is.null(unlist(output_list[oli])) == FALSE) {
-          if (verbose == TRUE) cat(paste0("\nErrors and warnings for ", fnames.ms5raw[oli]))
+          if (verbose == TRUE) cat(paste0("\nErrors and warnings for ", fnames.ms5raw[f0 + oli - 1]))
           print(unlist(output_list[oli])) # print any error and warnings observed
         }
       }
