@@ -143,7 +143,9 @@ test_that("sleep diaries reject duplicate participant rows", {
 })
 
 test_that("dated sleep diaries align imputation codes and pre-dawn recording starts", {
-  dir = withr::local_tempdir()
+  dir = tempfile()
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   milestones = file.path(dir, "ms3.out")
   dir.create(milestones)
   ID = "A01"

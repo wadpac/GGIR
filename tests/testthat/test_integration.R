@@ -200,7 +200,9 @@ test_that("All GGIR parts work together (integration test)", {
   expect_true(as.logical(nightsummary$sleeplog_used[1]))
 
   # Exercise Part 4 options with a copy of the input milestones used above.
-  part4_dir = withr::local_tempdir()
+  part4_dir = tempfile()
+  dir.create(part4_dir)
+  on.exit(unlink(part4_dir, recursive = TRUE), add = TRUE)
   dir.create(file.path(part4_dir, "meta"))
   dir.create(file.path(part4_dir, "results"))
   expect_true(all(file.copy(file.path(metadatadir, "meta", c("basic", "ms3.out")),
@@ -516,7 +518,9 @@ test_that("All GGIR parts work together (integration test)", {
   )
 
   # Apply a manual exclusion to a copy of the Part 5 milestone with two valid windows.
-  reportdir = withr::local_tempdir()
+  reportdir = tempfile()
+  dir.create(reportdir)
+  on.exit(unlink(reportdir, recursive = TRUE), add = TRUE)
   milestone_dir = file.path(reportdir, "meta", "ms5.out")
   dir.create(milestone_dir, recursive = TRUE)
   dir.create(file.path(reportdir, "results", "QC"), recursive = TRUE)

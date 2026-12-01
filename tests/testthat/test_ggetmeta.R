@@ -1,5 +1,13 @@
 test_that("Part 1 fills a long recording gap without overwriting the first measured epoch", {
-  withr::local_envvar(c(TZ = "UTC"))
+  old_tz = Sys.getenv("TZ", unset = NA_character_)
+  on.exit({
+    if (is.na(old_tz)) {
+      Sys.unsetenv("TZ")
+    } else {
+      Sys.setenv(TZ = old_tz)
+    }
+  }, add = TRUE)
+  Sys.setenv(TZ = "UTC")
   sf = 20
   start = as.POSIXct("2024-01-01 00:00:00", tz = "UTC")
   gap_start = 30 * 60
@@ -42,7 +50,10 @@ test_that("Part 1 reports Celsius and applies temperature calibration to CSV acc
   celsius = 20 + 10 * (seconds >= 1800)
   recording = data.frame(x = 0, y = 0, z = 1, time = start + seconds,
                          temperature = celsius + 273.15)
-  datafile = file.path(withr::local_tempdir(), "recording.csv")
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
+  datafile = file.path(workspace, "recording.csv")
   data.table::fwrite(recording, datafile)
 
   raw = load_params("rawdata")$params_rawdata

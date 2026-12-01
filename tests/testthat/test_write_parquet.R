@@ -201,9 +201,19 @@ test_that("write_dashboard_parquet returns NULL with a warning when Part 5 CSVs 
 test_that("Parquet exports group epochs by GGIR's configured desiredtz", {
   skip_on_cran()
   skip_if_not_installed("arrow")
-  withr::local_envvar(c(TZ = "America/Los_Angeles"))
+  old_tz = Sys.getenv("TZ", unset = NA_character_)
+  on.exit({
+    if (is.na(old_tz)) {
+      Sys.unsetenv("TZ")
+    } else {
+      Sys.setenv(TZ = old_tz)
+    }
+  }, add = TRUE)
+  Sys.setenv(TZ = "America/Los_Angeles")
 
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   desiredtz_part1 = "Pacific/Auckland"
   timestamps = as.numeric(as.POSIXct("2024-01-01 23:59:55", tz = desiredtz_part1)) + c(0, 5)
   dates = as.Date(c("2024-01-01", "2024-01-02"))
@@ -309,7 +319,8 @@ test_that("dashboard Parquet retains epochs from recordings with different senso
   skip_on_cran()
   skip_if_not_installed("arrow")
 
-  td = make_fake_metadatadir(td = withr::local_tempdir())
+  td = make_fake_metadatadir()
+  on.exit(unlink(td, recursive = TRUE), add = TRUE)
   recordings = file.path(td, "meta", "ms5.outraw", "40_100_400")
   dir.create(recordings, recursive = TRUE)
   timestamps = as.numeric(as.POSIXct("2024-01-01 12:00:00", tz = "UTC")) + c(0, 5)
@@ -338,7 +349,9 @@ test_that("GGIR can export existing Part 5 summaries to Parquet", {
   skip_on_cran()
   skip_if_not_installed("arrow")
 
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   td = make_fake_metadatadir(td = file.path(workspace, "output_study"))
   input = file.path(workspace, "input.csv")
   file.create(input)

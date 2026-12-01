@@ -32,7 +32,9 @@ test_that("Test that potential errors found in sequential mode are skipped and l
 test_that("Part 1 logs a failed input in a subset and applies saved calibration to the next", {
   skip_on_cran()
   on.exit(foreach::registerDoSEQ(), add = TRUE)
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   recordings = file.path(workspace, c("ignored.gt3x", "invalid.wav", "valid.gt3x"))
   fixture = system.file("testfiles", "actigraph_testfile.gt3x", package = "GGIR", mustWork = TRUE)
   expect_true(all(file.copy(rep(fixture, 2), recordings[c(1, 3)])))

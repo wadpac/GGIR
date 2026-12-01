@@ -1,5 +1,7 @@
 test_that("GGIR validates inputs before processing", {
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   datadir = file.path(workspace, "recordings")
   dir.create(datadir)
 

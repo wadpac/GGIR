@@ -223,7 +223,9 @@ test_that("Part 6 with household co-analysis", {
 )
 
 test_that("GGIR can run Part 6 on CSV time series and report the results", {
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   datadir = file.path(workspace, "recordings")
   dir.create(datadir)
   metadatadir = file.path(workspace, "output_recordings")
@@ -277,7 +279,9 @@ test_that("GGIR can run Part 6 on CSV time series and report the results", {
 })
 
 test_that("Part 6 reports missing time series", {
-  metadatadir = withr::local_tempdir()
+  metadatadir = tempfile()
+  dir.create(metadatadir)
+  on.exit(unlink(metadatadir, recursive = TRUE), add = TRUE)
   dir.create(file.path(metadatadir, "meta"))
   expect_error(g.part6(metadatadir = metadatadir, verbose = FALSE), "Path .*ms5.outraw does not exist")
 

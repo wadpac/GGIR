@@ -103,7 +103,15 @@ test_that("timegaps are correctly imputed", {
 })
 
 test_that("long gaps are accounted for without expanding them at the sample rate", {
-  withr::local_envvar(c(TZ = "UTC"))
+  old_tz = Sys.getenv("TZ", unset = NA_character_)
+  on.exit({
+    if (is.na(old_tz)) {
+      Sys.unsetenv("TZ")
+    } else {
+      Sys.setenv(TZ = old_tz)
+    }
+  }, add = TRUE)
+  Sys.setenv(TZ = "UTC")
   start = as.numeric(as.POSIXct("2024-01-01 01:14:55", tz = "UTC"))
   recording = data.frame(time = start + c(0, 1, 2, 7203, 7204, 7205),
                          x = 0, y = 0, z = 1)

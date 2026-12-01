@@ -1,5 +1,7 @@
 test_that("visual reports include sensor data and skip recordings with insufficient valid data", {
-  metadatadir = withr::local_tempdir()
+  metadatadir = tempfile()
+  dir.create(metadatadir)
+  on.exit(unlink(metadatadir, recursive = TRUE), add = TRUE)
   thresholds = "40_100_400"
   milestones = file.path(metadatadir, "meta", "ms5.outraw")
   recordings = file.path(milestones, thresholds)

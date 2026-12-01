@@ -8,7 +8,9 @@ test_that("parallel conversion writes a milestone for each epoch recording", {
           "A GGIR installation is needed by the parallel workers")
   on.exit(foreach::registerDoSEQ(), add = TRUE)
 
-  workspace = withr::local_tempdir()
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
   datadir = file.path(workspace, "recordings")
   dir.create(datadir)
   fixture = system.file("testfiles", "Actiwatch.AWD", package = "GGIR", mustWork = TRUE)

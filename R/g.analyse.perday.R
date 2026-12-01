@@ -550,7 +550,7 @@ g.analyse.perday = function(ndays, firstmidnighti, time, nfeatures,
               varnum_event = list()
               if (isAccMetric && length(ExtFunColsi) > 0) {
                 event_metrics = intersect(myfun$colnames[reporttypes == "event"], colnames(vari))
-                varnum_event = lapply(setNames(event_metrics, event_metrics), function(metric) {
+                varnum_event = lapply(stats::setNames(event_metrics, event_metrics), function(metric) {
                   as.numeric(as.matrix(vari[, metric]))
                 })
               }

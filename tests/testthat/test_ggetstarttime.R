@@ -1,6 +1,9 @@
 test_that("CSV recording headers are parsed in the device time zone", {
-  withr::local_locale(c(LC_TIME = "C"))
-  withr::local_options(list(warn = getOption("warn"), digits.secs = getOption("digits.secs")))
+  old_locale = Sys.getlocale("LC_TIME")
+  on.exit(Sys.setlocale("LC_TIME", old_locale), add = TRUE)
+  Sys.setlocale("LC_TIME", "C")
+  old_options = list(warn = getOption("warn"), digits.secs = getOption("digits.secs"))
+  on.exit(options(old_options), add = TRUE)
   filename = tempfile(fileext = ".csv")
   on.exit(unlink(filename), add = TRUE)
   cases = data.frame(format = c("yyyy-MM-dd", "dd-MMM-yyyy", "MMM-dd-yy", "d.M.yy"),
