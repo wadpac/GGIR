@@ -45,7 +45,7 @@ filterNonwearNight = function(r1, metalong, qwindowImp, desiredtz,
       }
     } else if (filter_method == 2) { 
       # window defined by diary input from qwindow specific per participant
-      r1B$date = as.Date(metalong$time_POSIX)
+      r1B$date = as.Date(metalong$time_POSIX, tz = desiredtz)
       for (qi in 1:nrow(qwindowImp)) {
         qwindow_temp = qwindowImp$qwindow_values[[qi]]
         # Only consider window when both start and end are reported
@@ -68,12 +68,12 @@ filterNonwearNight = function(r1, metalong, qwindowImp, desiredtz,
             start = ifelse(start >= 24, yes = start - 24, no = start)
             end = ifelse(end >= 24, yes = end - 24, no = end)
           }
+          diaryDate = qwindowImp$date[qi]
           if (start > end) {
-            r1B$filterWindow[which(r1B$date == qwindowImp$date[qi] & 
-                                     r1B$hr >= start |
-                                     r1B$hr < end)] = 1
+            r1B$filterWindow[which((r1B$date == diaryDate & r1B$hr >= start) |
+                                     (r1B$date == diaryDate + 1 & r1B$hr < end))] = 1
           } else {
-            r1B$filterWindow[which(r1B$date == qwindowImp$date[qi] & 
+            r1B$filterWindow[which(r1B$date == diaryDate &
                                      r1B$hr >= start &
                                      r1B$hr < end)] = 1
           }
