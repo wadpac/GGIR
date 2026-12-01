@@ -1,5 +1,36 @@
 library(GGIR)
 context("convertEpochData")
+
+test_that("parallel conversion writes a milestone for each epoch recording", {
+  skip_on_cran()
+  skip_if(!isTRUE(parallel::detectCores() >= 4), "GGIR requires four cores for parallel conversion")
+  skip_if(length(find.package("GGIR", lib.loc = .libPaths(), quiet = TRUE)) == 0,
+          "A GGIR installation is needed by the parallel workers")
+  on.exit(foreach::registerDoSEQ(), add = TRUE)
+
+  workspace = withr::local_tempdir()
+  datadir = file.path(workspace, "recordings")
+  dir.create(datadir)
+  fixture = system.file("testfiles", "Actiwatch.AWD", package = "GGIR", mustWork = TRUE)
+  recordings = c("first.AWD", "second.AWD")
+  expect_true(all(file.copy(rep(fixture, 2), file.path(datadir, recordings))))
+
+  GGIR(mode = 1, datadir = datadir, outputdir = workspace, do.report = integer(0),
+       dataFormat = "actiwatch_awd", windowsizes = c(60, 60, 120),
+       extEpochData_timeformat = "%d-%b-%Y %H:%M:%S", HASIB.algo = "NotWorn",
+       do.parallel = TRUE, maxNcores = 2, visualreport = FALSE, verbose = FALSE)
+
+  milestone_dir = file.path(workspace, "output_recordings", "meta", "basic")
+  files = list.files(milestone_dir)
+  expect_setequal(files, paste0("meta_", recordings, ".RData"))
+  for (filename in files) {
+    milestone = new.env()
+    load(file.path(milestone_dir, filename), envir = milestone)
+    expect_equal(nrow(milestone$M$metashort), 329)
+    expect_equal(sum(milestone$M$metalong$nonwearscore), 63)
+  }
+})
+
 test_that("External epoch data is correctly converted", {
   skip_on_cran()
   params_general = load_params()$params_general
@@ -33,8 +64,11 @@ test_that("External epoch data is correctly converted", {
   params_general[["windowsizes"]][1] = 60
   params_general[["dataFormat"]] = "actiwatch_awd"
   params_general[["extEpochData_timeformat"]] = "%d-%b-%Y %H:%M:%S"
-  convertEpochData(datadir = dn, metadatadir = "./output_tmp_testdata",
-                   params_general = params_general)
+  GGIR(mode = 1, datadir = dn, outputdir = getwd(), do.report = integer(0),
+       dataFormat = params_general$dataFormat, windowsizes = params_general$windowsizes,
+       extEpochData_timeformat = params_general$extEpochData_timeformat,
+       HASIB.algo = "NotWorn", do.parallel = FALSE, visualreport = FALSE, verbose = FALSE)
+  expect_true(file.exists(file.path(outputdir, "config.csv")))
   
   if (dir.exists(dn))  unlink(dn, recursive = TRUE)
   load(paste0(QCbasis, "/meta_Actiwatch.AWD.RData"))

@@ -101,4 +101,22 @@ test_that("timegaps are correctly imputed", {
   expect_equal(nrow(x5_removed), N - length(zeros))
   
 })
- 
+
+test_that("long gaps are accounted for without expanding them at the sample rate", {
+  withr::local_envvar(c(TZ = "UTC"))
+  start = as.numeric(as.POSIXct("2024-01-01 01:14:55", tz = "UTC"))
+  recording = data.frame(time = start + c(0, 1, 2, 7203, 7204, 7205),
+                         x = 0, y = 0, z = 1)
+  epochsize = c(5, 900)
+
+  result = g.imputeTimegaps(recording, sf = 1, epochsize = epochsize)
+  deferred = which(result$x$remaining_epochs > 1)
+
+  expect_true(all(recording$time %in% result$x$time))
+  expect_length(deferred, 1)
+  expect_equal(which(diff(result$x$time) > 1), deferred)
+  expect_equal(nrow(result$x) + sum(result$x$remaining_epochs - 1) * epochsize[1],
+               diff(range(recording$time)) + 1)
+  expect_equal(result$QClog$timegaps_n, 1)
+  expect_equal(result$QClog$timegaps_min, max(diff(recording$time)) / 60)
+})

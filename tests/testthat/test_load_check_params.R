@@ -221,3 +221,37 @@ test_that("load_params can load parameters", {
                                " and one, please change."))
   
 })
+
+test_that("report settings validate formats and ambiguous separators", {
+  output = load_params("output")$params_output
+  output$save_ms5raw_format = c("csv", "json")
+  output$do.part2.pdf = FALSE
+  params_247 = load_params("247")$params_247
+
+  checked = check_params(params_output = output, params_247 = params_247)$params_output
+  expect_equal(checked$save_ms5raw_format, c("csv", "RData"))
+  expect_false(checked$do.part2.png)
+
+  expect_error(check_params(params_output = modifyList(output, list(save_ms5raw_format = "json"))),
+               "save_ms5raw_format incorrectly specified")
+  expect_error(check_params(params_output = modifyList(output, list(sep_reports = output$dec_reports))),
+               "sep_reports and dec_reports both")
+  expect_error(check_params(params_output = modifyList(output, list(sep_config = output$dec_config))),
+               "sep_config and dec_config both")
+  expect_error(check_params(params_output = modifyList(output, list(visualreport_hrsPerRow = 23))),
+               "visualreport_hrsPerRow.*range 24-48")
+})
+
+test_that("nighttime nonwear filters validate their duration and window", {
+  params = load_params("cleaning")$params_cleaning
+  params$nonwearFiltermaxHours = 2
+  params$nonwearFilterWindow = c(22, 6)
+  expect_warning(check_params(params_cleaning = params), NA)
+
+  expect_error(check_params(params_cleaning = modifyList(params, list(nonwearFiltermaxHours = 13))),
+               "nonwearFiltermaxHours.*expected")
+  expect_error(check_params(params_cleaning = modifyList(params, list(nonwearFilterWindow = 22))),
+               "nonwearFilterWindow.*length of 2")
+  expect_warning(check_params(params_cleaning = modifyList(params, list(nonwearFilterWindow = c(6, 22)))),
+                 "probably not the night")
+})

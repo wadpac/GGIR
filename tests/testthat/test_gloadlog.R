@@ -119,3 +119,56 @@ test_that("gloadlog is able to load different log formats", {
   if (dir.exists(tempdir)) unlink(tempdir, recursive = TRUE)
   if (file.exists(fn)) unlink(fn, recursive = TRUE)
 })
+
+test_that("simple sleep diaries can represent time in bed", {
+  filename = tempfile(fileext = ".csv")
+  on.exit(unlink(filename), add = TRUE)
+  write.csv(data.frame(ID = c("A01", "A02"), bedtime = c("22:30", "01:15"),
+                       outofbed = c("07:00", "06:45")), filename, row.names = FALSE)
+  result = g.loadlog(loglocation = filename, coln1 = 2, colid = 1, sleepwindowType = "TimeInBed")
+
+  expect_null(result$sleeplog)
+  expect_equal(result$bedlog$ID, c("A01", "A02"))
+  expect_equal(as.numeric(result$bedlog$duration), c(8.5, 5.5))
+})
+
+test_that("sleep diaries reject duplicate participant rows", {
+  filename = tempfile(fileext = ".csv")
+  on.exit(unlink(filename), add = TRUE)
+  write.csv(data.frame(ID = c("A01", "A01"), onset = c("22:30", "23:00"),
+                       wake = c("07:00", "07:30")), filename, row.names = FALSE)
+
+  expect_error(g.loadlog(loglocation = filename, coln1 = 2, colid = 1),
+               "duplicated entries.*A01")
+})
+
+test_that("dated sleep diaries align imputation codes and pre-dawn recording starts", {
+  dir = withr::local_tempdir()
+  milestones = file.path(dir, "ms3.out")
+  dir.create(milestones)
+  ID = "A01"
+  rec_starttime = "2024-01-01T03:00:00+0000"
+  save(ID, rec_starttime, file = file.path(milestones, "recording.RData"))
+  filename = file.path(dir, "diary.csv")
+  diary = data.frame(ID = ID, date1 = "2024-01-01", onset1 = "23:00:00",
+                     date2 = "2024-01-02", wakeup2 = "07:00:00", impute2 = "code 2",
+                     onset2 = "22:30:00", date3 = "2024-01-03", wakeup3 = "06:30:00",
+                     impute3 = "code -1")
+  write.csv(diary, filename, row.names = FALSE)
+
+  logs = g.loadlog(loglocation = filename, coln1 = 2, colid = 1,
+                   meta.sleep.folder = milestones, desiredtz = "UTC")
+
+  expect_equal(logs$sleeplog$ID, rep(ID, 2))
+  expect_equal(logs$sleeplog$night, c("2", "3"))
+  expect_equal(as.numeric(logs$sleeplog$duration), c(8, 8))
+  expect_equal(logs$imputecodelog$ID, rep(ID, 2))
+  expect_equal(logs$imputecodelog$date, as.Date(c("2024-01-01", "2024-01-02")))
+  expect_equal(logs$imputecodelog$imputecode, c("2", "-1"))
+
+  diary$date3 = diary$date2
+  write.csv(diary, filename, row.names = FALSE)
+  expect_error(g.loadlog(loglocation = filename, coln1 = 2, colid = 1,
+                         meta.sleep.folder = milestones, desiredtz = "UTC"),
+               "A01 has duplicate dates.*2024-01-02")
+})

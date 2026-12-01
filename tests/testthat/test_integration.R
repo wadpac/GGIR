@@ -199,6 +199,48 @@ test_that("All GGIR parts work together (integration test)", {
   expect_true(as.logical(nightsummary$acc_available[1]))
   expect_true(as.logical(nightsummary$sleeplog_used[1]))
 
+  # Exercise Part 4 options with a copy of the input milestones used above.
+  part4_dir = withr::local_tempdir()
+  dir.create(file.path(part4_dir, "meta"))
+  dir.create(file.path(part4_dir, "results"))
+  expect_true(all(file.copy(file.path(metadatadir, "meta", c("basic", "ms3.out")),
+                            file.path(part4_dir, "meta"), recursive = TRUE)))
+  run_part4 = function(..., diary = sleeplog_fn, exclude_edges = FALSE) {
+    g.part4(datadir = fn, metadatadir = part4_dir, f0 = 1, f1 = 0,
+            idloc = 2, loglocation = diary, colid = 1, coln1 = 2,
+            do.visual = FALSE, includenightcrit = 0, overwrite = TRUE,
+            excludefirstlast = exclude_edges, desiredtz = desiredtz, verbose = FALSE, ...)
+    report = new.env()
+    load(file.path(part4_dir, "meta", "ms4.out", basename(rn3[1])), envir = report)
+    report$nightsummary
+  }
+  baseline_nights = sort(unique(as.numeric(run_part4(diary = character(0))$night)))
+  expect_gt(length(baseline_nights), 1)
+  first_excluded = run_part4(excludefirst.part4 = TRUE, diary = character(0))
+  last_excluded = run_part4(excludelast.part4 = TRUE, diary = character(0))
+  expect_setequal(as.numeric(first_excluded$night), baseline_nights[-1])
+  expect_setequal(as.numeric(last_excluded$night), head(baseline_nights, -1))
+  guider_file = file.path(part4_dir, "guider.csv")
+  first_diary_night = as.numeric(nightsummary$night[1])
+  write.csv(data.frame(ID = nightsummary$ID[1], relyonguider_part4 = first_diary_night),
+            guider_file, row.names = FALSE)
+  guided = run_part4(data_cleaning_file = guider_file)
+  guided = guided[as.numeric(guided$night) == first_diary_night, ]
+  expect_true(nrow(guided) > 0)
+  expect_true(all(as.numeric(guided$cleaningcode) == 5))
+  expect_equal(guided$sleeponset, guided$guider_onset)
+  expect_equal(guided$wakeup, guided$guider_wakeup)
+
+  l5_guided = run_part4(def.noc.sleep = numeric(0), diary = character(0))
+  expect_true(nrow(l5_guided) > 0)
+  expect_true(all(l5_guided$guider == "L512"))
+  expect_equal((l5_guided$guider_wakeup - l5_guided$guider_onset) %% 24,
+               rep(12, nrow(l5_guided)), tolerance = 1e-5)
+  no_nights = run_part4(diary = character(0), exclude_edges = TRUE)
+  expect_equal(as.numeric(no_nights$night), 0)
+  expect_equal(as.numeric(no_nights$cleaningcode), 4)
+  expect_true(as.logical(no_nights$acc_available))
+
   #--------------------------------------------
   #part 5
   g.part5(datadir = fn, metadatadir = metadatadir, f0 = 1, f1 = 1, desiredtz = desiredtz,
@@ -252,7 +294,13 @@ test_that("All GGIR parts work together (integration test)", {
   expect_true(file.exists("output_test/results/part2_summary.csv"))
   expect_true(file.exists("output_test/results/part4_nightsummary_sleep_cleaned.csv"))
   expect_true(file.exists("output_test/results/part4_summary_sleep_cleaned.csv"))
-  expect_true(file.exists("output_test/results/file summary reports/old_report_123A_testaccfile.csv.pdf"))
+  legacy_report = "output_test/results/file summary reports/old_report_123A_testaccfile.csv.pdf"
+  expect_true(file.exists(legacy_report))
+  unlink(legacy_report)
+  g.plot5(metadatadir = "output_test", f0 = 1, f1 = 1, viewingwindow = 2,
+          dofirstpage = TRUE, overwrite = TRUE, desiredtz = desiredtz,
+          includedaycrit = 0.25, includenightcrit = 0.2, verbose = FALSE)
+  expect_true(file.info(legacy_report)$size > 0)
   expect_true(file.exists("output_test/results/part5_daysummary_MM_L40M100V400_T5A5.csv"))
   expect_true(file.exists("output_test/results/part5_daysummary_WW_L40M100V400_T5A5.csv"))
   expect_true(file.exists("output_test/results/part5_daysummary_OO_L40M100V400_T5A5.csv"))
@@ -466,6 +514,38 @@ test_that("All GGIR parts work together (integration test)", {
             do.parallel = do.parallel, myfun = myfun, verbose = FALSE),
     NA
   )
+
+  # Apply a manual exclusion to a copy of the Part 5 milestone with two valid windows.
+  reportdir = withr::local_tempdir()
+  milestone_dir = file.path(reportdir, "meta", "ms5.out")
+  dir.create(milestone_dir, recursive = TRUE)
+  dir.create(file.path(reportdir, "results", "QC"), recursive = TRUE)
+  day_summary = "part5_daysummary_WW_L40M100V400_T5A5.csv"
+  daily = read.csv(file.path(metadatadir, "results", day_summary))
+  milestone = new.env()
+  load(list.files(file.path(metadatadir, "meta", "ms5.out"), full.names = TRUE)[1], envir = milestone)
+  day = milestone$output[milestone$output$window == "WW" &
+                           milestone$output$window_number == daily$window_number[1], , drop = FALSE]
+  milestone$output = day[rep(1, 2), , drop = FALSE]
+  milestone$output$window_number = 1:2
+  milestone$output$daytype = c("WD", "WE")
+  milestone$output$calendar_date = c("2024-01-05", "2024-01-06")
+  save(list = ls(milestone), file = file.path(milestone_dir, "recording.RData"), envir = milestone)
+  exclusion = data.frame(ID = daily$ID[1], day_part5 = 1)
+  cleaning_file = file.path(reportdir, "exclusions.csv")
+  write.csv(exclusion, cleaning_file, row.names = FALSE)
+  cleaning = load_params("cleaning")$params_cleaning
+  cleaning$data_cleaning_file = cleaning_file
+  output = load_params("output")$params_output
+  output$week_weekend_aggregate.part5 = TRUE
+  g.report.part5(metadatadir = reportdir, f0 = 1, f1 = 1,
+                 params_cleaning = cleaning, params_output = output, verbose = FALSE)
+  daily = read.csv(file.path(reportdir, "results", day_summary))
+  expect_equal(daily$window_number, 2)
+  unfiltered = read.csv(file.path(reportdir, "results", "QC", sub("daysummary_", "daysummary_full_", day_summary)))
+  expect_setequal(unfiltered$window_number, 1:2)
+  person = read.csv(file.path(reportdir, "results", "part5_personsummary_WW_L40M100V400_T5A5.csv"))
+  expect_equal(person$Nvaliddays, 1)
   
   if (dir.exists(dn))  unlink(dn, recursive = TRUE)
   if (file.exists(fn)) unlink(fn)
