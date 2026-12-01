@@ -1,6 +1,6 @@
 ![](vignettes/GGIR-MASTERLOGO-RGB.png)
 
-![GitHub Actions R-CMD-check](https://github.com/wadpac/GGIR/workflows/R-CMD-check/badge.svg)
+![GitHub Actions R-CMD-check](https://github.com/wadpac/GGIR/actions/workflows/r_basic_check.yml/badge.svg?branch=main)
 [![codecov](https://codecov.io/gh/wadpac/GGIR/graph/badge.svg?token=p5Po3OpEPG)](https://app.codecov.io/gh/wadpac/GGIR)
 [![](https://cranlogs.r-pkg.org/badges/last-month/GGIR)](https://cran.r-project.org/package=GGIR)
 
