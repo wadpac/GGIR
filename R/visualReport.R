@@ -278,9 +278,11 @@ visualReport = function(metadatadir = c(),
         # Add events as vertical bars, full height = event_info$ref events per minute
         event_rate = pmin(mdat[, event_info$column] * (60 / epochSize), event_info$ref)
         has_events = which(event_rate > 0)
-        segments(x0 = mdat$timestamp[has_events], y0 = events_y[1],
-                 y1 = events_y[1] + (event_rate[has_events] / event_info$ref) * diff(events_y),
-                 col = "grey30", lwd = 0.3)
+        if (length(has_events) > 0) {
+          segments(x0 = mdat$timestamp[has_events], y0 = events_y[1],
+                   y1 = events_y[1] + (event_rate[has_events] / event_info$ref) * diff(events_y),
+                   col = "grey30", lwd = 0.3)
+        }
         abline(h = events_y[2], lty = 3, lwd = 0.3) # reference line at full height
         text(x = XLIM[2], y = events_y[2], labels = event_info$ref, pos = 4, cex = 0.4,
              col = signalcolor, xpd = NA)
@@ -596,10 +598,10 @@ visualReport = function(metadatadir = c(),
                            format(mdat$timestamp, "%S") == "00")
       }
       # Identify indices for start and end of each window
-      if (dayedges[1] == 1) {
+      if (length(dayedges) > 0 && dayedges[1] == 1) {
         # recording starts at edge
         subploti = dayedges
-        dayEnds = c(dayedges[2:length(dayedges)] + ((hrsPerRow - 24) * (3600/epochSize)) - 1, nrow(mdat))
+        dayEnds = c(dayedges[-1] + ((hrsPerRow - 24) * (3600/epochSize)) - 1, nrow(mdat))
       } else {
         # recording does not start at edge
         subploti = c(1, dayedges)
@@ -615,9 +617,8 @@ visualReport = function(metadatadir = c(),
         # Only keep windows that meet the fraction of valid data
         # as specified with parameter visualreport_validcrit
         for (si in 1:nrow(subploti)) {
-          Nvalid = length(which(mdat$invalid[(subploti[si, 1] + 1):subploti[si, 2]] == 0))
-          Ntotal =  length(mdat$invalid[(subploti[si, 1] + 1):subploti[si, 2]])
-          frac_valid = Nvalid / Ntotal
+          rows = subploti[si, 1]:subploti[si, 2]
+          frac_valid = sum(mdat$invalid[rows] == 0, na.rm = TRUE) / length(rows)
           if (frac_valid < params_output[["visualreport_validcrit"]]) {
             subploti[si, ] = -1
           }
@@ -740,7 +741,7 @@ visualReport = function(metadatadir = c(),
             }
             
             if (subploti[ani, 2] - subploti[ani, 1] > 60 * (60/epochSize)) { # we need at least 1 hour for the ticks
-              panelplot(mdat[(subploti[ani, 1] + 1):subploti[ani, 2], ],
+              panelplot(mdat[subploti[ani, 1]:subploti[ani, 2], ],
                         ylabels_plot2, binary_vars,
                         behavioral_code_names, behavioral_codes, title = "",
                         hrsPerRow = hrsPerRow, plotid = ani,
