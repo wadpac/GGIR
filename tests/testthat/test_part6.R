@@ -288,3 +288,37 @@ test_that("Part 6 reports missing time series", {
   dir.create(file.path(metadatadir, "meta", "ms5.outraw", "40_120_400"), recursive = TRUE)
   expect_error(g.part6(metadatadir = metadatadir, verbose = FALSE), "No time series found in subfolders")
 })
+
+test_that("Part 6 selects sleep-onset boundaries from the saved RData recording", {
+  metadatadir = tempfile("ggir-part6-onsets-")
+  on.exit(unlink(metadatadir, recursive = TRUE), add = TRUE)
+  config = "40_100_400"
+  recordings = file.path(metadatadir, "meta", "ms5.outraw", config)
+  dir.create(recordings, recursive = TRUE)
+  data(data.ts)
+  mdat = data.ts
+  desiredtz_part1 = "America/Curacao"
+  mdat$timestamp = as.POSIXct(mdat$timenum, origin = "1970-01-01", tz = desiredtz_part1)
+  filename = "participant.bin"
+  Lnames = part6_class_names
+  save(mdat, filename, Lnames, desiredtz_part1, file = file.path(recordings, "participant.RData"))
+  writeLines("unusable", file.path(recordings, "participant.csv"))
+
+  analysis = function(f0) {
+    g.part6(metadatadir = metadatadir, f0 = f0, f1 = 0, part6CR = TRUE,
+            part6_threshold_combi = config, part6Window = c("O2", "O-2"),
+            do.parallel = FALSE, desiredtz = "UTC", verbose = FALSE)
+  }
+  expect_error(analysis(2), "f0 is larger than the number of files")
+  analysis(0)
+  milestone = new.env()
+  load(file.path(metadatadir, "meta", "ms6.out", "participant.RData"), envir = milestone)
+  onsets = pmin(which(diff(c(0, mdat$SleepPeriodTime, 1)) == 1), nrow(mdat))
+  included = onsets[2]:onsets[length(onsets) - 1]
+  included = included[mdat$window[included] != 0]
+  result = milestone$output_part6
+  expect_identical(result$filename, filename)
+  expect_identical(result$starttime, format(mdat$timestamp[included[1]], "%Y-%m-%d %H:%M:%S"))
+  expect_equal(result$N_days, length(included) / 1440)
+  expect_true(is.finite(result$cosinor_mes))
+})

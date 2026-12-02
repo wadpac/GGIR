@@ -50,6 +50,7 @@ g.report.part5_dictionary = function(metadatadir, params_output) {
     for (coli in 1:length(cnames)) {
       # definitions will be a combination of what, window, when (only for LUX segments), class, unit
       what = window = class = unit = NULL
+      elements = unlist(strsplit(cnames[coli], "[.]|_"))
       # get variable names from baseDictionary
       nam = gsub("_pla|_wei|_WD|_WE", "", cnames[coli])
       if (grepl("Nvalid", cnames[coli])) nam = cnames[coli]
@@ -58,8 +59,6 @@ g.report.part5_dictionary = function(metadatadir, params_output) {
       }
       # if the variable is not in baseDictionary, extract definition:
       if (is.null(what)) {
-        # split up variable name 
-        elements = unlist(strsplit(cnames[coli], "[.]|_"))
         # WHAT -------------------------------------------------------------
         if ("dur" %in% elements | "nonwear" %in% elements) {
           what = "Time accumulated"

@@ -198,6 +198,65 @@ test_that("write_dashboard_parquet returns NULL with a warning when Part 5 CSVs 
   expect_null(out)
 })
 
+test_that("Parquet exports handle empty Part 5 outputs", {
+  td = tempfile("ggir-parquet-")
+  on.exit(unlink(td, recursive = TRUE), add = TRUE)
+  qc = file.path(td, "results", "QC")
+  dir.create(qc, recursive = TRUE)
+  write.csv(data.frame(ID = character(), ACC = numeric()),
+            file.path(qc, "part5_daysummary_full_MM_test.csv"), row.names = FALSE)
+
+  expect_warning(dashboard <- write_dashboard_parquet(td), "day summary CSVs are empty")
+  expect_null(dashboard)
+  expect_warning(epochs <- write_epoch_parquet(td), "No ms5.outraw directory found")
+  expect_null(epochs)
+
+  config = "40_100_400"
+  recordings = file.path(td, "meta", "ms5.outraw", config)
+  dir.create(recordings, recursive = TRUE)
+  expect_warning(epochs <- write_epoch_parquet(td), "No ms5.outraw configuration with time series")
+  expect_null(epochs)
+  params_phyact = list(part6_threshold_combi = config)
+  expect_warning(epochs <- write_epoch_parquet(td, params_phyact = params_phyact),
+                 "No ms5.outraw time series files found")
+  expect_null(epochs)
+  write.csv(data.frame(ACC = 10), file.path(recordings, "missing-time.csv"), row.names = FALSE)
+  expect_warning(epochs <- write_epoch_parquet(td, params_phyact = params_phyact),
+                 "No valid epoch-level time series found")
+  expect_null(epochs)
+  expect_warning(daily <- build_epoch_lists_by_day(td, params_phyact = params_phyact),
+                 "No valid epoch-level time series found")
+  expect_null(daily)
+  expect_length(list.files(file.path(td, "results", "parquet")), 0)
+})
+
+test_that("Epoch exports skip unreadable recordings and use an available threshold configuration", {
+  td = make_fake_metadatadir()
+  on.exit(unlink(td, recursive = TRUE), add = TRUE)
+  root = file.path(td, "meta", "ms5.outraw")
+  config = "50_150_450"
+  dir.create(file.path(root, "40_100_400"), recursive = TRUE)
+  recordings = file.path(root, config)
+  dir.create(recordings)
+  file.create(file.path(recordings, "broken.RData"))
+  filename = "P01.csv"
+  mdat = data.frame(timenum = c(1704067200, 1704067205), ACC = c(5, 15))
+  save(mdat, filename, file = file.path(recordings, "valid.RData"))
+  mdat = data.frame(ACC = 999)
+  save(mdat, file = file.path(recordings, "missing-time.RData"))
+
+  expect_warning(flat <- build_epoch_table(td, params_phyact = fake_params_phyact),
+                 "Could not load ms5 RData.*broken")
+  expect_identical(flat$config_name, config)
+  expect_equal(flat$epoch_df$ACC, c(5, 15))
+  expect_equal(flat$epoch_df$ID, rep("P01", 2))
+  expect_equal(flat$epoch_df$calendar_date, rep(as.Date("2024-01-01"), 2))
+  expect_warning(daily <- build_epoch_lists_by_day(td, params_phyact = fake_params_phyact),
+                 "Could not load ms5 RData.*broken")
+  expect_equal(daily$ID, "P01")
+  expect_equal(daily$epochs[[1]]$acc, c(5, 15))
+})
+
 test_that("Parquet exports group epochs by GGIR's configured desiredtz", {
   skip_on_cran()
   skip_if_not_installed("arrow")

@@ -57,4 +57,21 @@ test_that("visual reports include sensor data and skip recordings with insuffici
                params_general = list(desiredtz = "UTC", do.parallel = FALSE),
                myfun = list(colnames = c("strides", "posture"), reporttype = c("event", "type")))
   expect_true(file.info(file.path(reportdir, "report_night.pdf"))$size > 0)
+
+  installed = find.package("GGIR", lib.loc = .libPaths(), quiet = TRUE)
+  if (isTRUE(parallel::detectCores() >= 4) && length(installed) > 0 &&
+      identical(normalizePath(installed[1]), normalizePath(getNamespaceInfo("GGIR", "path")))) {
+    on.exit(foreach::registerDoSEQ(), add = TRUE)
+    reports = file.path(reportdir, c("report_full.pdf", "report_short.pdf", "report_night.pdf"))
+    unlink(reports)
+    output$visualreport_focus = "day"
+    log = capture.output(visualReport(
+      metadatadir = metadatadir, f0 = 1, f1 = 0, verbose = TRUE,
+      part6_threshold_combi = thresholds, params_output = output,
+      params_general = list(desiredtz = "UTC", do.parallel = TRUE, maxNcores = 2L)
+    ))
+    expect_true(any(grepl("Busy processing", log, fixed = TRUE)))
+    expect_true(all(file.info(reports)$size > 0))
+    expect_false(file.exists(file.path(reportdir, "report_invalid.pdf")))
+  }
 })

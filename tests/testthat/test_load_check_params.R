@@ -255,3 +255,70 @@ test_that("nighttime nonwear filters validate their duration and window", {
   expect_warning(check_params(params_cleaning = modifyList(params, list(nonwearFilterWindow = c(6, 22)))),
                  "probably not the night")
 })
+
+test_that("epoch sizes are corrected to compatible multiples", {
+  general = load_params("general")$params_general
+  check_sizes = function(sizes) {
+    general$windowsizes = sizes
+    check_params(params_general = general)$params_general$windowsizes
+  }
+  expect_warning(sizes <- check_sizes(c(5, 65, 120)), "long windowsize.*1 minute")
+  expect_equal(sizes, c(5, 120, 120))
+  expect_warning(sizes <- check_sizes(c(7, 60, 120)), "long windowsize.*short windowsize")
+  expect_equal(sizes, c(5, 60, 120))
+  expect_warning(sizes <- check_sizes(c(5, 60, 90)), "third value.*second value")
+  expect_equal(sizes, c(5, 60, 120))
+})
+
+test_that("nap settings validate their lengths and enable the required reports", {
+  sleep = load_params("sleep")$params_sleep
+  output = load_params("output")$params_output
+  output$save_ms5raw_format = "csv"
+  output$save_ms5rawlevels = FALSE
+  output$do.sibreport = FALSE
+
+  expect_error(check_params(params_sleep = modifyList(sleep, list(possible_nap_gap = c(1, 2)))),
+               "possible_nap_gap.*length 1 is expected")
+  expect_error(check_params(params_sleep = modifyList(sleep, list(possible_nap_window = 12))),
+               "possible_nap_window.*length 2 is expected")
+  expect_error(check_params(params_sleep = modifyList(sleep, list(possible_nap_dur = 10))),
+               "possible_nap_dur.*length 2 is expected")
+
+  sleep$possible_nap_window = c(12, 16)
+  sleep$possible_nap_dur = c(10, 90)
+  checked = check_params(params_sleep = sleep, params_output = output)$params_output
+  expect_true(checked$save_ms5rawlevels)
+  expect_true(checked$do.sibreport)
+  expect_false(checked$save_ms5raw_without_invalid)
+  expect_identical(checked$save_ms5raw_format, c("csv", "RData"))
+})
+
+test_that("recording and inclusion parameters reject unsupported values", {
+  params = load_params()
+  expect_error(check_params(params_rawdata = modifyList(params$params_rawdata, list(frequency_tol = 1.1))),
+               "frequency_tol.*between 0 and 1")
+  for (parameter in c("includedaycrit.part5", "includenightcrit.part5")) {
+    cleaning = params$params_cleaning
+    cleaning[[parameter]] = -1
+    expect_error(check_params(params_cleaning = cleaning), paste("Negative value of", parameter))
+    cleaning[[parameter]] = 25
+    expect_error(check_params(params_cleaning = cleaning), paste("Incorrect value of", parameter))
+  }
+  cleaning = params$params_cleaning
+  cleaning$includecrit.part6 = c(0.5, 1.5)
+  expect_error(check_params(params_cleaning = cleaning), "includecrit.part6.*range")
+
+  general = params$params_general
+  general$recordingEndSleepHour = 18
+  expect_error(check_params(params_general = general), "recordingEndSleepHour expects")
+  general$recordingEndSleepHour = NULL
+  general$expand_tail_max_hours = 3
+  expect_error(check_params(params_general = general), "expand_tail_max_hours has been replaced")
+  general$recordingEndSleepHour = 22
+  expect_warning(checked <- check_params(params_general = general), "Both expand_tail_max_hours")
+  expect_null(checked$params_general$expand_tail_max_hours)
+  expect_equal(checked$params_general$recordingEndSleepHour, 22)
+  general$expand_tail_max_hours = NULL
+  general$recording_split_times = tempfile(fileext = ".csv")
+  expect_error(check_params(params_general = general), "recording_split_times does not exist")
+})

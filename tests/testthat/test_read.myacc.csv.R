@@ -1,4 +1,42 @@
 library(GGIR)
+
+test_that("Raw CSV timestamps handle missing and duplicated samples within a second", {
+  file = tempfile(fileext = ".csv")
+  on.exit(unlink(file), add = TRUE)
+  start = as.POSIXct("2024-01-01 12:00:00", tz = "UTC")
+  samples_per_second = c(2, 4, 3, 5, 4, 2)
+  seconds = rep(0:5, samples_per_second)
+  write.csv(data.frame(x = seq_along(seconds), y = 0, z = 1,
+                       time = format(start + seconds, "%Y-%m-%d %H:%M:%S", tz = "UTC")),
+            file, row.names = FALSE)
+
+  result = read.myacc.csv(file, rmc.firstrow.acc = 1, rmc.col.time = 4, rmc.sf = 4,
+                          rmc.unit.time = "POSIX", rmc.check4timegaps = FALSE,
+                          rmc.doresample = FALSE, desiredtz = "UTC")
+  fractions = c(0.5, 0.75, 0, 0.25, 0.5, 0.75, 0, 0.25, 0.5,
+                0, 0.25, 0.5, 0.75, 0.75, 0, 0.25, 0.5, 0.75, 0, 0.25)
+  expect_equal(result$data$time - as.numeric(start), seconds + fractions)
+  expect_equal(result$data$x, seq_along(seconds))
+})
+
+test_that("Raw CSV imports signed acceleration, Fahrenheit, and spreadsheet dates", {
+  file = tempfile(fileext = ".csv")
+  on.exit(unlink(file), add = TRUE)
+  write.csv(data.frame(x = c(-1024, 0, 1024), y = c(0, 512, -512), z = 512,
+                       time = 45292.5 + (0:2) / 86400, temperature = c(32, 68, 86)),
+            file, row.names = FALSE)
+  result = read.myacc.csv(file, rmc.firstrow.acc = 1, rmc.sf = 1,
+                          rmc.col.time = 4, rmc.unit.time = "ActivPAL", rmc.col.temp = 5,
+                          rmc.unit.temp = "F", rmc.unit.acc = "bit", rmc.unsignedbit = FALSE,
+                          rmc.bitrate = 12, rmc.dynamic_range = 4, rmc.check4timegaps = FALSE,
+                          rmc.doresample = FALSE, desiredtz = "Europe/Amsterdam")
+  expect_equal(result$data$x, c(-2, 0, 2))
+  expect_equal(result$data$y, c(0, 1, -1))
+  expect_equal(result$data$z, rep(1, 3))
+  expect_equal(result$data$temperature, c(0, 20, 30))
+  expect_equal(round(result$data$time),
+               as.numeric(as.POSIXct("2024-01-01 12:00:00", tz = "Europe/Amsterdam")) + 0:2)
+})
 context("read.myacc.csv")
 test_that("read.myacc.csv can handle files without header, no decimal places in timestamps, temperature", {
   skip_on_cran()

@@ -1,4 +1,28 @@
 library(GGIR)
+
+test_that("Actical counts and steps survive conversion to a Part 1 milestone", {
+  workspace = tempfile("ggir-actical-")
+  datadir = file.path(workspace, "recordings")
+  dir.create(datadir, recursive = TRUE)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
+  fixture = system.file("testfiles", "Actical.csv", package = "GGIRread", mustWork = TRUE)
+  file.copy(fixture, datadir)
+  GGIR(mode = 1, datadir = datadir, outputdir = workspace, do.report = NULL,
+       dataFormat = "actical_csv", extEpochData_timeformat = "%d-%b-%y %H:%M",
+       desiredtz = "UTC", configtz = "Europe/Amsterdam", windowsizes = c(60, 300, 300),
+       visualreport = FALSE, do.parallel = FALSE, verbose = FALSE)
+
+  milestone = new.env()
+  load(file.path(workspace, "output_recordings", "meta", "basic", "meta_Actical.csv.RData"),
+       envir = milestone)
+  expect_identical(milestone$I$monn, "actical")
+  expect_identical(names(milestone$M$metashort), c("timestamp", "ExtAct", "ExtStep"))
+  expect_equal(milestone$M$windowsizes[1], 60)
+  expect_equal(sum(milestone$M$metashort[c("ExtAct", "ExtStep")], na.rm = TRUE), 8436)
+  time = iso8601chartime2POSIX(milestone$M$metashort$timestamp, tz = "UTC")
+  expect_equal(time[1], as.POSIXct("2021-05-12 22:00:00", tz = "UTC"))
+  expect_true(all(diff(as.numeric(time)) == 60))
+})
 context("convertEpochData")
 
 test_that("parallel conversion writes a milestone for each epoch recording", {
