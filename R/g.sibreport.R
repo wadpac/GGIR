@@ -110,7 +110,7 @@ g.sibreport = function(ts, ID, epochlength, logs_diaries=c(), desiredtz="") {
                 } else {
                   # self-reported nap or nonwear startign before midnight and ending after midnight
                   if (hour[1] >= 12 & hour[2] < 12) {
-                    timestamps[2] = as.POSIXlt(paste0(date, " ", times[2]), tz = desiredtz)
+                    timestamps[2] = as.POSIXlt(paste0(date + 1, " ", times[2]), tz = desiredtz)
                   }
                 }
                 timestamps = sort(timestamps)
@@ -165,11 +165,11 @@ g.sibreport = function(ts, ID, epochlength, logs_diaries=c(), desiredtz="") {
       
       imputecodelog_tmp = imputecodelog[which(imputecodelog$ID == ID), ]
       if (length(sleeplogreport) > 0) {
-        sleeplogreport = merge(sleeplogreport, imputecodelog_tmp, by = c("ID", "date"))
+        sleeplogreport = merge(sleeplogreport, imputecodelog_tmp, by = c("ID", "date"), all.x = TRUE)
         sleeplogreport = sleeplogreport[, which(colnames(sleeplogreport) != "date")]
       }
       if (length(bedlogreport) > 0) {
-        bedlogreport = merge(bedlogreport, imputecodelog_tmp, by = c("ID", "date"))
+        bedlogreport = merge(bedlogreport, imputecodelog_tmp, by = c("ID", "date"), all.x = TRUE)
         bedlogreport = bedlogreport[, which(colnames(bedlogreport) != "date")]
       }
     }

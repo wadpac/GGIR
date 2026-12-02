@@ -304,9 +304,9 @@ test_that("Part 6 selects sleep-onset boundaries from the saved RData recording"
   save(mdat, filename, Lnames, desiredtz_part1, file = file.path(recordings, "participant.RData"))
   writeLines("unusable", file.path(recordings, "participant.csv"))
 
-  analysis = function(f0) {
+  analysis = function(f0, window = c("O2", "O-2")) {
     g.part6(metadatadir = metadatadir, f0 = f0, f1 = 0, part6CR = TRUE,
-            part6_threshold_combi = config, part6Window = c("O2", "O-2"),
+            part6_threshold_combi = config, part6Window = window, overwrite = TRUE,
             do.parallel = FALSE, desiredtz = "UTC", verbose = FALSE)
   }
   expect_error(analysis(2), "f0 is larger than the number of files")
@@ -321,4 +321,12 @@ test_that("Part 6 selects sleep-onset boundaries from the saved RData recording"
   expect_identical(result$starttime, format(mdat$timestamp[included[1]], "%Y-%m-%d %H:%M:%S"))
   expect_equal(result$N_days, length(included) / 1440)
   expect_true(is.finite(result$cosinor_mes))
+
+  analysis(1, c("H5", "H-5"))
+  load(file.path(metadatadir, "meta", "ms6.out", "participant.RData"), envir = milestone)
+  trimmed = which(mdat$timenum >= mdat$timenum[1] + 5 * 3600 &
+                    mdat$timenum <= tail(mdat$timenum, 1) - 5 * 3600 & mdat$window != 0)
+  expect_identical(milestone$output_part6$starttime,
+                   format(mdat$timestamp[trimmed[1]], "%Y-%m-%d %H:%M:%S"))
+  expect_equal(milestone$output_part6$N_days, length(trimmed) / 1440)
 })

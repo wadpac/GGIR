@@ -18,3 +18,17 @@ test_that("check_log coerces fread IDate date columns to character", {
   expect_equal(out$start, "2016-06-24")
   expect_equal(out$end, "2016-06-25")
 })
+
+test_that("Diary validation normalises separators and rejects inconsistent date fields", {
+  log = data.frame(ID = c("101", "102", ""), date = c("2024/01/02", "2024/01/03", "junk"),
+                   work = c(".", "09:00:00", ""))
+  validate = function(x) check_log(x, dateformat = "%Y-%m-%d", datecols = NULL,
+                                   logPath = "activity.csv", logtype = "activity log")
+  result = validate(log)
+  expect_equal(result$ID, c("101", "102"))
+  expect_equal(result$date, c("2024-01-02", "2024-01-03"))
+  expect_equal(result$work, c("", "09:00:00"))
+
+  log$date[2] = "03/01/24"
+  expect_error(validate(log), "Different date formats.*qwindow_dateformat")
+})

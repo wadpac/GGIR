@@ -66,3 +66,29 @@ test_that("Part 3 keeps local sleep times when the clock moves forward", {
   expect_equal(result$SPTE_start[1:2], rep(22, 2), tolerance = 0.003)
   expect_equal(result$SPTE_end[1:2], rep(31, 2), tolerance = 0.003)
 })
+
+test_that("Part 3 can reuse recorded marker times on a night without button presses", {
+  start = as.POSIXct("2024-01-01 12:00:00", tz = "UTC")
+  timestamps = start + (0:4319) * 60
+  hour = as.integer(format(timestamps, "%H", tz = "UTC"))
+  asleep = hour >= 22 | hour < 7
+  epochs = data.frame(timestamp = POSIXtime2iso8601(timestamps, tz = "UTC"),
+                      ENMO = ifelse(asleep, 0.005, 0.1),
+                      anglez = ifelse(asleep, 0, 30 * sin(seq_along(hour) / 3)),
+                      marker = 0)
+  epochs$marker[c(1 + 10 * 60 + 15, 1 + 18 * 60 + 45)] = 1
+  M = list(metashort = epochs, windowsizes = c(60, 900, 900))
+  IMP = list(metashort = epochs, rout = matrix(0, nrow = 3 * 96, ncol = 5))
+  params = load_params("sleep")$params_sleep
+  params$HASPT.algo = "LowAcc"
+  params$consider_marker_button = TRUE
+  params$impute_marker_button = FALSE
+
+  observed = g.sib.det(M, IMP, I = list(monn = "actiwatch"), desiredtz = "UTC", params_sleep = params)
+  expect_equal(observed$part3_guider[1:2], c("markerbutton", "LowAcc"))
+  params$impute_marker_button = TRUE
+  imputed = g.sib.det(M, IMP, I = list(monn = "actiwatch"), desiredtz = "UTC", params_sleep = params)
+  expect_equal(imputed$part3_guider[1:2], rep("markerbutton", 2))
+  expect_equal(imputed$SPTE_start[1:2], rep(22.25, 2), tolerance = 0.003)
+  expect_equal(imputed$SPTE_end[1:2], rep(30.75, 2), tolerance = 0.003)
+})

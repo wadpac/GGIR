@@ -218,9 +218,9 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
         } else if (substr(x, start = 1, stop = 1) == "H") {
           ni = as.numeric(substr(x, start = 2, stop = 5))
           if (ni > 0) { # nth Hour after the start
-            y = round((ni * 3600) / epochSize)
+            y = 1 + round((ni * 3600) / epochSize)
           } else if (ni < 0) { # nth Hour before the end
-            y = nrow(ts) - round((ni * 3600) / epochSize)
+            y = nrow(ts) + round((ni * 3600) / epochSize)
           }
         }
         return(y)

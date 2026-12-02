@@ -155,9 +155,9 @@ g.analyse.perfile = function(I, C, metrics_nav,
                                   "filehealth_ExtHeartRate_missing",
                                   "filehealth_ExtSleep_missing",
                                   "filehealth_ExtSleep_y_ExtAct_missing")
-    filesummary[vi:(vi + 9)] = file_summary[, Fitbit_filehealth_columns]
+    filesummary[vi:(vi + 9)] = unlist(file_summary[, Fitbit_filehealth_columns], use.names = FALSE)
     s_names[vi:(vi + 9)] = Fitbit_filehealth_columns
-    vi = vi = 10
+    vi = vi + 10
   }
   #quantile, ML5, and intensity gradient variables
   if (doquan == TRUE) {
