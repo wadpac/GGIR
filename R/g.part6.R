@@ -152,30 +152,12 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
       epochSize = min(deltatime[which(deltatime != 0)])
       if (any(deltatime > epochSize)) {
         imputeTimeGaps = function(mdat, epochSize) {
-          # impute timegaps
-          mdat$gap = 1
-          mdat$gap[1:(nrow(mdat) - 1)] = diff(mdat$timenum) / epochSize
-          gapp = which(mdat$gap != 1)
-          if (length(gapp) > 0) {
-            if (gapp[1] > 1) {
-              newTime = mdat$timenum[1:(gapp[1] - 1)]
-            } else {
-              newTime = NULL
-            }
-            for (g in 1:length(gapp)) {
-              newTime = c(newTime, mdat$timenum[gapp[g]] + seq(0, by = epochSize, length.out = mdat$gap[gapp[g]]))
-              if (g < length(gapp)) {
-                newTime = c(newTime, mdat$timenum[(gapp[g] + 1):(gapp[g + 1] - 1)])
-              }
-            }
-            newTime =  c(newTime, mdat$timenum[(gapp[g] + 1):length(mdat$timenum)])
-          }
-          mdat <- as.data.frame(lapply(mdat, rep, mdat$gap))
-          invalid = duplicated(mdat)
-          if (length(gapp) > 0) {
-            mdat$timenum = newTime[1:nrow(mdat)]
-          }
-          mdat = mdat[, which(colnames(mdat) != "gap")]
+          # Expand each observed epoch up to the next observed timestamp.
+          epochs_per_row = c(diff(mdat$timenum) / epochSize, 1)
+          offset = sequence(epochs_per_row) - 1
+          mdat = as.data.frame(lapply(mdat, rep, epochs_per_row))
+          mdat$timenum = mdat$timenum + offset * epochSize
+          invalid = offset > 0
           mdat$ACC[invalid] = NA
           mdat$class_id[invalid] = NA
           mdat$guider[invalid] = NA

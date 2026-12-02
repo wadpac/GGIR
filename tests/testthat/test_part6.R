@@ -330,3 +330,34 @@ test_that("Part 6 selects sleep-onset boundaries from the saved RData recording"
                    format(mdat$timestamp[trimmed[1]], "%Y-%m-%d %H:%M:%S"))
   expect_equal(milestone$output_part6$N_days, length(trimmed) / 1440)
 })
+
+test_that("Part 6 keeps an hourly boundary aligned after closely spaced gaps", {
+  metadatadir = tempfile("ggir-part6-gaps-")
+  on.exit(unlink(metadatadir, recursive = TRUE), add = TRUE)
+  config = "40_100_400"
+  recordings = file.path(metadatadir, "meta", "ms5.outraw", config)
+  dir.create(recordings, recursive = TRUE)
+  data(data.ts)
+  mdat = data.ts[seq_len(180), ]
+  desiredtz_part1 = "UTC"
+  start = as.POSIXct("2024-01-01 12:00:00", tz = desiredtz_part1)
+  mdat$timestamp = start + (seq_len(nrow(mdat)) - 1) * 60
+  mdat$timenum = as.numeric(mdat$timestamp)
+  mdat$window = 1
+  mdat$invalidepoch = mdat$invalid_sleepperiod = mdat$invalid_wakinghours = 0
+  # One observed epoch separates each pair of missing epochs.
+  mdat = mdat[-c(21, 23, 81, 83), ]
+  filename = "participant.bin"
+  Lnames = part6_class_names
+  save(mdat, filename, Lnames, desiredtz_part1, file = file.path(recordings, "participant.RData"))
+
+  g.part6(metadatadir = metadatadir, f0 = 1, f1 = 0, part6CR = TRUE,
+          part6_threshold_combi = config, part6Window = c("H1", "end"),
+          do.parallel = FALSE, desiredtz = "UTC", verbose = FALSE)
+  milestone = new.env()
+  load(file.path(metadatadir, "meta", "ms6.out", "participant.RData"), envir = milestone)
+  result = milestone$output_part6
+  expect_identical(result$starttime, "2024-01-01 13:00:00")
+  expect_equal(result$N_days * 1440, 120)
+  expect_equal(result$N_valid_days * 1440, 118)
+})
