@@ -1,3 +1,7 @@
+# CHANGES IN GGIR VERSION 3.4-1
+
+- Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
