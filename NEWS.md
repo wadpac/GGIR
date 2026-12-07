@@ -1,3 +1,7 @@
+# CHANGES IN GGIR VERSION 3.4-1
+
+- Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
