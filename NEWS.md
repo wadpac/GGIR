@@ -1,3 +1,7 @@
+# CHANGES IN GGIR VERSION 3.4-1
+
+- Part 1: Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
