@@ -13,20 +13,11 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
 ---
 
-**NOTE: If you are viewing this page via CRAN note that the main GGIR documentation has been migrated to the [GGIR GitHub pages](https://wadpac.github.io/GGIR/).**
-
 # Introduction
 
-Each GGIR part stores its intermediate results as milestone data in the `meta` subfolder of the output directory (`output_<datadir>/meta/`). The milestone data are RData files, one per recording and part. GGIR uses them to:
+The milestone data are the RData files in which each GGIR part stores its results. What they are, where they are stored, and why they can be useful is explained in the [Milestone data](https://wadpac.github.io/GGIR/articles/chapter2_Pipeline.html#milestone-data) section of chapter 2. This annex describes their content for each part, which can be helpful if you want to work with the epoch level time series or with intermediate results that are not in the csv reports (described in the [GGIR output](https://wadpac.github.io/GGIR/articles/GGIRoutput.html) annex).
 
-- continue the analysis in a later part without repeating the earlier parts,
-- skip recordings that were already processed when `overwrite = FALSE`,
-- generate the csv reports and the visual reports,
-- keep track of the GGIR version used to process each recording in each part (see [GGIR version](#ggir-version) below).
-
-The milestone data are also useful when you want to work with the epoch level time series or with intermediate results that are not stored in the csv reports. This vignette describes the content of the milestone data for each part. The csv reports themselves are described in the [GGIR output](https://wadpac.github.io/GGIR/articles/GGIRoutput.html) annex.
-
-The table below shows where each part stores its milestone data.
+The table below lists the file names and main objects stored by each part.
 
 | Part | Folder                                   | File name                               | Main objects                          |
 |------|------------------------------------------|-----------------------------------------|---------------------------------------|
