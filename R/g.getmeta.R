@@ -424,7 +424,7 @@ g.getmeta = function(datafile, params_metrics = c(), params_rawdata = c(),
           metashort[count:(count - 1 + length(accmetrics$NeishabouriCount_y)), col_msi + 1] = accmetrics$NeishabouriCount_y
           metashort[count:(count - 1 + length(accmetrics$NeishabouriCount_z)), col_msi + 2] = accmetrics$NeishabouriCount_z
           metashort[count:(count - 1 + length(accmetrics$NeishabouriCount_vm)), col_msi + 3] = accmetrics$NeishabouriCount_vm
-          col_msi = col_msi + 3
+          col_msi = col_msi + 4
           metnames = c(metnames, "NeishabouriCount_x", "NeishabouriCount_y", "NeishabouriCount_z", "NeishabouriCount_vm")
         }
         metnames = gsub(pattern = "angle_", replacement = "angle", x = metnames)
