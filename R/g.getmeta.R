@@ -529,17 +529,20 @@ g.getmeta = function(datafile, params_metrics = c(), params_rawdata = c(),
           }
           gaps_to_fill = which(remaining_epochs != 1)
           if (length(gaps_to_fill) > 0) {
+            # The marker is the last sample before the gap. A marker on an
+            # epoch boundary belongs to the epoch that ends there.
+            gap_offsets = gaps_to_fill - 1
             nr_before = c(nrow(metalong), nrow(metashort))
             # metalong
             metalong = impute_at_epoch_level(gapsize = floor(remaining_epochs[gaps_to_fill] * (ws3/ws2)) + 1, # plus 1 needed to count for current epoch
                                              timeseries = metalong,
-                                             gap_index = floor(gaps_to_fill / (ws2 * sf)) + count2, # Using floor so that the gap is filled in the epoch in which it is occurring
+                                             gap_index = floor(gap_offsets / (ws2 * sf)) + count2,
                                              metnames = metricnames_long)
             # metashort
             # added epoch-level nonwear to metashort to get it imputed, then remove it
             metashort = impute_at_epoch_level(gapsize = remaining_epochs[gaps_to_fill], # gapsize in epochs
                                               timeseries = metashort,
-                                              gap_index = floor(gaps_to_fill / (ws3 * sf)) + count, # Using floor so that the gap is filled in the epoch in which it is occurring
+                                              gap_index = floor(gap_offsets / (ws3 * sf)) + count,
                                               metnames = c("timestamp", metnames)) # epoch level index of gap
             nr_after = c(nrow(metalong), nrow(metashort))
             count2 = count2 + (nr_after[1] - nr_before[1])

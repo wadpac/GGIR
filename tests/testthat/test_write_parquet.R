@@ -1,8 +1,7 @@
 library(GGIR)
 context("write_dashboard_parquet")
 
-make_fake_metadatadir = function(include_optional = TRUE) {
-  td = tempfile("ggir_parquet_test_")
+make_fake_metadatadir = function(include_optional = TRUE, td = tempfile("ggir_parquet_test_")) {
   dir.create(file.path(td, "results", "QC"), recursive = TRUE)
 
   # --- Part 5 day summary (required) ---
@@ -197,4 +196,99 @@ test_that("write_dashboard_parquet returns NULL with a warning when Part 5 CSVs 
     regexp = "No Part 5 day summary"
   )
   expect_null(out)
+})
+
+test_that("Parquet exports group epochs by GGIR's configured desiredtz", {
+  skip_on_cran()
+  skip_if_not_installed("arrow")
+  old_tz = Sys.getenv("TZ", unset = NA_character_)
+  on.exit({
+    if (is.na(old_tz)) {
+      Sys.unsetenv("TZ")
+    } else {
+      Sys.setenv(TZ = old_tz)
+    }
+  }, add = TRUE)
+  Sys.setenv(TZ = "America/Los_Angeles")
+
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
+  desiredtz_part1 = "Pacific/Auckland"
+  timestamps = as.numeric(as.POSIXct("2024-01-01 23:59:55", tz = desiredtz_part1)) + c(0, 5)
+  dates = as.Date(c("2024-01-01", "2024-01-02"))
+  mdat = data.frame(timenum = timestamps, ACC = c(20, 40), SleepPeriodTime = c(0, 1))
+  filename = "P01.csv"
+  check_exports = function(td, params_general) {
+    out = write_epoch_parquet(metadatadir = td, params_output = fake_params_output,
+                              params_general = params_general,
+                              params_phyact = fake_params_phyact, verbose = FALSE)
+
+    expect_equal(basename(out), "ggir_epochs.parquet")
+    result = arrow::read_parquet(out)
+    expect_equal(result$ID, rep("P01", 2))
+    expect_equal(result$filename, rep(filename, 2))
+    expect_equal(result$timenum, timestamps)
+    expect_equal(result$calendar_date, dates)
+    expect_equal(result$weekday, weekdays(dates))
+    expect_identical(result$SleepPeriodTime, c(FALSE, TRUE))
+
+    dashboard_path = write_dashboard_parquet(metadatadir = td, params_output = fake_params_output,
+                                             params_general = params_general,
+                                             params_phyact = fake_params_phyact, verbose = FALSE)
+    dashboard = arrow::read_parquet(dashboard_path)
+    participant = dashboard[dashboard$id == "P01", ]
+    participant = participant[order(participant$calendar_date), ]
+    expect_equal(as.Date(participant$calendar_date), dates)
+    expect_equal(lapply(participant$epochs, function(day) day$timenum), as.list(timestamps))
+  }
+
+  make_recording_dir = function(format) {
+    td = make_fake_metadatadir(td = file.path(workspace, format))
+    recording_dir = file.path(td, "meta", "ms5.outraw", "40_100_400")
+    dir.create(recording_dir, recursive = TRUE)
+    list(td = td, recording_dir = recording_dir)
+  }
+
+  # RData carries the desiredtz set when Part 1 was run.
+  rdata = make_recording_dir("rdata")
+  save(mdat, filename, desiredtz_part1, file = file.path(rdata$recording_dir, "P01.RData"))
+  check_exports(rdata$td, fake_params_general)
+
+  # CSV has no stored time zone and uses the analysis parameter.
+  csv = make_recording_dir("csv")
+  write.csv(mdat, file.path(csv$recording_dir, filename), row.names = FALSE)
+  params_general = fake_params_general
+  params_general$desiredtz = desiredtz_part1
+  check_exports(csv$td, params_general)
+})
+
+test_that("dashboard Parquet retains epochs from recordings with different sensors", {
+  skip_on_cran()
+  skip_if_not_installed("arrow")
+
+  td = make_fake_metadatadir()
+  on.exit(unlink(td, recursive = TRUE), add = TRUE)
+  recordings = file.path(td, "meta", "ms5.outraw", "40_100_400")
+  dir.create(recordings, recursive = TRUE)
+  timestamps = as.numeric(as.POSIXct("2024-01-01 12:00:00", tz = "UTC")) + c(0, 5)
+  write.csv(data.frame(timenum = timestamps, ACC = c(10, 20), steps = c(1L, 3L)),
+            file.path(recordings, "P01.csv"), row.names = FALSE)
+  write.csv(data.frame(timenum = timestamps, ACC = c(40, 50), temperature = c(22.5, 23.5)),
+            file.path(recordings, "P02.csv"), row.names = FALSE)
+
+  out = write_dashboard_parquet(metadatadir = td, params_output = fake_params_output,
+                                params_general = fake_params_general,
+                                params_phyact = fake_params_phyact, verbose = FALSE)
+  days = arrow::read_parquet(out)
+  first_day = days[as.Date(days$calendar_date) == as.Date("2024-01-01"), ]
+  expect_true("epochs" %in% names(first_day))
+  with_steps = first_day$epochs[[match("P01", first_day$id)]]
+  with_temperature = first_day$epochs[[match("P02", first_day$id)]]
+  expect_equal(with_steps$timenum, timestamps)
+  expect_equal(with_temperature$timenum, timestamps)
+  expect_identical(with_steps$steps, c(1L, 3L))
+  expect_identical(with_steps$temperature, rep(NA_real_, 2))
+  expect_identical(with_temperature$steps, rep(NA_integer_, 2))
+  expect_equal(with_temperature$temperature, c(22.5, 23.5))
 })

@@ -544,7 +544,7 @@ build_epoch_table = function(metadatadir = c(),
       error = function(e) NULL
     )
     if (!is.null(ts_posix)) {
-      df$calendar_date = as.Date(ts_posix)
+      df$calendar_date = as.Date(ts_posix, tz = tz_file)
       df$weekday = weekdays(ts_posix)
     }
 
@@ -830,7 +830,7 @@ build_epoch_lists_by_day = function(metadatadir = c(),
       error = function(e) NULL
     )
     if (!is.null(ts_posix)) {
-      df$calendar_date = as.Date(ts_posix)
+      df$calendar_date = as.Date(ts_posix, tz = tz_file)
     }
 
     epoch_list[[i]] = df
@@ -844,7 +844,8 @@ build_epoch_lists_by_day = function(metadatadir = c(),
     return(NULL)
   }
 
-  epoch_df = do.call(rbind, epoch_list)
+  # Recordings from different devices can have different sets of sensors.
+  epoch_df = as.data.frame(data.table::rbindlist(epoch_list, use.names = TRUE, fill = TRUE))
 
   # Ensure join keys and ordering columns exist
   if (!all(c("ID", "calendar_date", "timenum") %in% names(epoch_df))) {
