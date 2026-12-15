@@ -16,7 +16,7 @@ g.part1 = function(datadir = c(), metadatadir = c(), f0 = 1, f1 = c(), myfun = c
   params_cleaning = params$params_cleaning
   params_general = params$params_general
   
-  if (f1 == 0) warning("\nWarning: f1 = 0 is not a meaningful value")
+  if (isTRUE(f1 == 0)) warning("\nWarning: f1 = 0 is not a meaningful value")
   filelist = isfilelist(datadir)
   if (ismovisens(datadir)) filelist = TRUE
 
@@ -68,7 +68,7 @@ g.part1 = function(datadir = c(), metadatadir = c(), f0 = 1, f1 = c(), myfun = c
   }
 
   if (length(f0) ==  0) f0 = 1
-  if (length(f1) ==  0) f1 = length(fnames)
+  if (length(f1) == 0 || f1 == 0) f1 = length(fnames)
   if (f0 > length(fnames)) f0 = 1
   if (f1 > length(fnames)) f1 = length(fnames)
   #========================================================================
