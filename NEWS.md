@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 2: Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.
+
 - Part 2: Align cadence and acceleration epochs when calculating event bouts for day segments.
 
 # CHANGES IN GGIR VERSION 3.4-0

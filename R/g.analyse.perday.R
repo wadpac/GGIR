@@ -412,7 +412,7 @@ g.analyse.perday = function(ndays, firstmidnighti, time, nfeatures,
               startDoubleHour = 2 * 60 * (60/ws3) + 1
               endDoubleHour = 3 * 60 * (60/ws3)
               if (nrow(vari) > endDoubleHour) {
-                vari = vari[-c(startDoubleHour:endDoubleHour)]
+                vari = vari[-(startDoubleHour:endDoubleHour), , drop = FALSE]
                 val_type = val_type[-c(startDoubleHour:endDoubleHour)]
               }
             }
