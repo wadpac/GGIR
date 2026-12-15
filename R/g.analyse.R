@@ -337,7 +337,7 @@ g.analyse =  function(I, C, M, IMP, params_247 = c(), params_phyact = c(),
     
     # nonincremental block ID
     if ("blockID_current" %in% colnames(M$QClog)) {
-      nonincremental = which(M$QClog$blockID_current - M$QClog$blockID_next != 1)
+      nonincremental = which(M$QClog$blockID_next - M$QClog$blockID_current != 1)
       file_summary$Dur_nonincremental = QCsummarise(M$QClog, nonincremental)
       file_summary$Nblocks_nonincremental = length(nonincremental)
     }
