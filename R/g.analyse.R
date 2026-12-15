@@ -343,11 +343,13 @@ g.analyse =  function(I, C, M, IMP, params_247 = c(), params_phyact = c(),
     }
     
     # sampling frequency issues
-    if ("frequency_blockheader" %in% colnames(M$QClog)) {
+    frequency_bias = M$QClog[["frequency_bias"]]
+    if (all(c("frequency_blockheader", "frequency_observed") %in% names(M$QClog))) {
       freqBlockHead = M$QClog$frequency_blockheader
       frequency_bias = abs(M$QClog$frequency_observed - freqBlockHead) / freqBlockHead
+      frequency_bias[freqBlockHead <= 0] = NA_real_
     }
-    if ("frequency_bias" %in% colnames(M$QClog)) {
+    if (!is.null(frequency_bias)) {
       freqissue = which(frequency_bias >= 0.05 & frequency_bias < 0.1)
       file_summary$Dur_freqissue_5_10 = QCsummarise(M$QClog, freqissue)
       file_summary$Nblock_freqissue_5_10 = length(freqissue)
