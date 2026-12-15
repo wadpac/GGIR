@@ -632,7 +632,7 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
       on.exit(parallel::stopCluster(cl))
       for (oli in 1:length(output_list)) { # logged error and warning messages
         if (is.null(unlist(output_list[oli])) == FALSE) {
-          if (verbose == TRUE) cat(paste0("\nErrors and warnings for ", fnames.ms5raw[oli]))
+          if (verbose == TRUE) cat(paste0("\nErrors and warnings for ", fnames.ms5raw[f0 + oli - 1]))
           print(unlist(output_list[oli])) # print any error and warnings observed
         }
       }
