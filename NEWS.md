@@ -2,6 +2,12 @@
 
 - Part 5: Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.
 
+- Part 1: Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
+
+- Part 2: Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.
+
+- Part 2: Align cadence and acceleration epochs when calculating event bouts for day segments.
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
