@@ -81,70 +81,27 @@ g.report.part4 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
                                      x = colnames(nightsummary2))
     }
     # ====================================== Add non-wearing during SPT from part 5, if it is availabe:
-    ms5.out = "/meta/ms5.out"
-    if (file.exists(paste(metadatadir, ms5.out, sep = ""))) {
-      if (length(dir(paste(metadatadir, ms5.out, sep = ""))) == 0) {
-        try.add.part5.variable = FALSE  #do not run this function if there is no milestone data from g.part5
-      } else {
-        # check WW windows are calculated in the first file
-        load(dir(paste(metadatadir, ms5.out, sep = ""), full.names = T)[1]) # this loads object output
-        if ("WW" %in% output$window) { 
-          try.add.part5.variable = TRUE
-        } else {
-          try.add.part5.variable = FALSE #do not run this function if WW windows are not calculated
-        }
-      }
-    } else {
-      try.add.part5.variable = FALSE  #do not run this function if there is no milestone data from g.part5
+    fnames.ms5 = file.path(metadatadir, "meta", "ms5.out", basename(fnames.ms4))
+    read_part5_sleep = function(path) {
+      milestone = new.env()
+      load(path, envir = milestone)
+      part5 = milestone$output
+      ww = which(part5$window == "WW" & part5$ID != "")
+      if (length(ww) == 0) return(NULL)
+      # Use the first wake-to-wake estimate if several rows describe the same night.
+      ww = ww[!duplicated(part5$night_number[ww])]
+      data.frame(filename = sub("[.]RData$", "", basename(path)),
+                 night = as.numeric(as.character(part5$night_number[ww])),
+                 nonwear_perc_spt = as.numeric(as.character(part5$nonwear_perc_spt[ww])),
+                 ACC_spt_mg = as.numeric(as.character(part5$ACC_spt_mg[ww])), window = "WW")
     }
-    if (try.add.part5.variable == TRUE) {
-      # ====================================================================== loop through meta-files
-      fnames.ms5 = list.files(paste0(metadatadir, ms5.out), full.names = TRUE)
-      if (f1 > length(fnames.ms5))
-        f1 = length(fnames.ms5)
-      # cat(' loading all the milestone data from part 5 this can take a few minutes\n')
-      myfun5 = function(x) {
-        load(file = x) # this loads the content of a RData file that has object output
-        cut = which(output[, 1] == "")
-        if (length(cut) > 0 & length(cut) < nrow(output)) {
-          output = output[-cut, which(colnames(output) != "")]
-        }
-        WW = which(output[, "window"] == "WW")
-        out = as.matrix(output[WW, which(colnames(output) %in% c("ID", "nonwear_perc_spt", "ACC_spt_mg", "night_number", "window"))])
-      }
-      outputp5 = as.data.frame(do.call(rbind, lapply(fnames.ms5[f0:f1], myfun5)), stringsAsFactors = FALSE)
-      dupl = which(duplicated(outputp5[, c("ID", "night_number")]) == TRUE)
-      # Note: another approach to removing duplicates could be to take the average...
-      if (length(dupl) > 0) {
-        # some days in part 5 can have two SPTs, remove first and keep second SPT
-        outputp5 = outputp5[-dupl, ]  #-dupl2[1]
-      }
-      colnames(outputp5)[which(colnames(outputp5) == "night_number")] = "night"
-      # merge should now work, but if ID is numeric and stored as character with a leading zero then
-      # part 5 ID will not have this leading zero, so, we need fix this now:
-      remove_oldID = FALSE
-      if (is.character(nightsummary2$ID) & is.character(outputp5$ID)) {
-        options(warn = -1)
-        # next line could generate warning about NA creation when content is not numeric this is why
-        # we turn of warnings
-        testnumeric = !is.na(as.numeric(nightsummary2$ID))
-        options(warn = 0)
-        if (length(which(testnumeric == TRUE)) > (nrow(nightsummary2) * (2/3))) {
-          nightsummary2$ID_old = nightsummary2$ID
-          nightsummary2$ID = as.character(as.numeric(nightsummary2$ID))
-          remove_oldID = TRUE
-        }
-      }
-      # merge in variable
-      outputp5$night = as.numeric(outputp5$night)
-      nightsummary2 = base::merge(nightsummary2, outputp5, by = c("ID", "night"), all.x = TRUE)
-      if (remove_oldID == TRUE) {
-        nightsummary2$ID = nightsummary2$ID_old
-        nightsummary2 = nightsummary2[, -which(names(nightsummary2) == "ID_old")]
-      }
+    outputp5 = do.call(rbind, lapply(fnames.ms5[file.exists(fnames.ms5)], read_part5_sleep))
+    if (!is.null(outputp5)) {
+      part5_columns = c("window", "nonwear_perc_spt", "ACC_spt_mg")
+      matching_rows = match(paste(nightsummary2$filename, nightsummary2$night),
+                            paste(outputp5$filename, outputp5$night))
+      nightsummary2[part5_columns] = outputp5[matching_rows, part5_columns]
       nightsummary2 = nightsummary2[order(nightsummary2$ID, nightsummary2$night), ]
-      nightsummary2$nonwear_perc_spt = as.numeric(nightsummary2$nonwear_perc_spt)
-      nightsummary2$ACC_spt_mg = as.numeric(nightsummary2$ACC_spt_mg)
     }
     # =============
     skip = FALSE
