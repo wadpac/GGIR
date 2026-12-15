@@ -278,9 +278,11 @@ visualReport = function(metadatadir = c(),
         # Add events as vertical bars, full height = event_info$ref events per minute
         event_rate = pmin(mdat[, event_info$column] * (60 / epochSize), event_info$ref)
         has_events = which(event_rate > 0)
-        segments(x0 = mdat$timestamp[has_events], y0 = events_y[1],
-                 y1 = events_y[1] + (event_rate[has_events] / event_info$ref) * diff(events_y),
-                 col = "grey30", lwd = 0.3)
+        if (length(has_events) > 0) {
+          segments(x0 = mdat$timestamp[has_events], y0 = events_y[1],
+                   y1 = events_y[1] + (event_rate[has_events] / event_info$ref) * diff(events_y),
+                   col = "grey30", lwd = 0.3)
+        }
         abline(h = events_y[2], lty = 3, lwd = 0.3) # reference line at full height
         text(x = XLIM[2], y = events_y[2], labels = event_info$ref, pos = 4, cex = 0.4,
              col = signalcolor, xpd = NA)
