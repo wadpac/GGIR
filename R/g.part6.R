@@ -30,21 +30,26 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
   # Identify correct subfolder
   expected_ts_path = paste0(metadatadir, "/meta/ms5.outraw/", params_phyact[["part6_threshold_combi"]])
   expected_ms5raw_path = paste0(metadatadir, "/meta/ms5.outraw")
+  time_series_pattern = "[.](RData|csv)$"
   if (!dir.exists(expected_ts_path)) {
     if (!dir.exists(expected_ms5raw_path)) {
       stop("\nPath ", expected_ms5raw_path, " does not exist", call. = FALSE)
-    } else {
-      subDirs = list.dirs(expected_ms5raw_path)
-      if (length(subDirs) > 0) {
-        expected_ts_path = paste0(expected_ms5raw_path, "/", subDirs[1])
-        warning(paste0("\nThreshold combi ", params_phyact[["part6_threshold_combi"]],
-                       " in time series ouput. Instead now using", subDirs[1]), call. = FALSE)
-      } else {
-        stop(paste0("\nNo subfolders found inside ", expected_ms5raw_path), call. = FALSE)
-      }
     }
+    subdirs = list.dirs(expected_ms5raw_path, recursive = FALSE)
+    subdirs = subdirs[basename(subdirs) != "sib.reports"]
+    has_series = vapply(subdirs, function(path) {
+      length(dir(path, pattern = time_series_pattern, ignore.case = TRUE)) > 0
+    }, logical(1))
+    if (!any(has_series)) {
+      stop("\nNo time series found in subfolders of ", expected_ms5raw_path, call. = FALSE)
+    }
+    expected_ts_path = subdirs[which(has_series)[1]]
+    fallback = basename(expected_ts_path)
+    warning("\nThreshold combination ", params_phyact[["part6_threshold_combi"]],
+            " not found in time series output. Using ", fallback, " instead.", call. = FALSE)
+    params_phyact[["part6_threshold_combi"]] = fallback
   }
-  fnames.ms5raw = dir(expected_ts_path)
+  fnames.ms5raw = dir(expected_ts_path, pattern = time_series_pattern, ignore.case = TRUE)
   # It can be that the use stored rdata and csv files
   # only use rdata in that case
   getExt = function(x) {
