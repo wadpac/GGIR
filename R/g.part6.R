@@ -138,6 +138,9 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
         Lnames = data.table::fread(file = legendfile)$class_name
         mdat = data.table::fread(file = paste0(metadatadir, "/meta/ms5.outraw/", 
                                                params_phyact[["part6_threshold_combi"]],  "/", fnames.ms5raw[i]), data.table = FALSE)
+        # Part 5 stores only numeric timestamps in CSV time series.
+        mdat$time = mdat$timestamp = as.POSIXct(mdat$timenum, origin = "1970-01-01",
+                                                tz = params_general[["desiredtz"]])
         filename = fnames.ms5raw[i]
       }
       nfeatures = 200
