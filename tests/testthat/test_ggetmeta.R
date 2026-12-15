@@ -42,3 +42,43 @@ test_that("Part 1 fills a long recording gap without overwriting the first measu
   expect_equal(result$QClog$timegaps_n, 1)
   expect_equal(result$QClog$timegaps_min, (gap_end - gap_start + 1 / sf) / 60)
 })
+
+test_that("Part 1 reports Celsius and applies temperature calibration to CSV acceleration", {
+  sf = 20
+  seconds = seq(0, 3600 - 1 / sf, by = 1 / sf)
+  start = as.numeric(as.POSIXct("2024-01-01 12:00:00", tz = "UTC"))
+  celsius = 20 + 10 * (seconds >= 1800)
+  recording = data.frame(x = 0, y = 0, z = 1, time = start + seconds,
+                         temperature = celsius + 273.15)
+  workspace = tempfile()
+  dir.create(workspace)
+  on.exit(unlink(workspace, recursive = TRUE), add = TRUE)
+  datafile = file.path(workspace, "recording.csv")
+  data.table::fwrite(recording, datafile)
+
+  raw = load_params("rawdata")$params_rawdata
+  raw$rmc.firstrow.acc = 1
+  raw$rmc.col.time = 4
+  raw$rmc.col.temp = 5
+  raw$rmc.sf = sf
+  raw$rmc.unit.time = "UNIXsec"
+  raw$rmc.unit.temp = "K"
+  header = g.inspectfile(datafile, desiredtz = "UTC", params_rawdata = raw)
+  result = g.getmeta(datafile, inspectfileobject = header, params_rawdata = raw,
+                     desiredtz = "UTC", windowsizes = c(60, 900, 900),
+                     meantempcal = 20, tempoffset = c(0, 0, 0.001), verbose = FALSE)
+
+  expect_false(result$filetooshort)
+  expect_equal(result$metalong$temperaturemean, c(20, 20, 30, 30))
+  expect_equal(result$metashort$ENMO, rep(c(0, 0.01), each = 30))
+
+  recording$temperature = celsius + 40
+  data.table::fwrite(recording, datafile)
+  raw$rmc.unit.temp = "C"
+  header = g.inspectfile(datafile, desiredtz = "UTC", params_rawdata = raw)
+  expect_warning(hot <- g.getmeta(datafile, inspectfileobject = header, params_rawdata = raw, desiredtz = "UTC",
+                                  windowsizes = c(60, 900, 900), verbose = FALSE),
+                 "temperature value.*50")
+  expect_false("temperaturemean" %in% names(hot$metalong))
+  expect_equal(hot$metashort$ENMO, rep(0, 60))
+})

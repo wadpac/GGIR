@@ -302,7 +302,7 @@ read.myacc.csv = function(rmc.file=c(), rmc.nrow=Inf, rmc.skip=c(), rmc.dec=".",
   }
   # Convert temperature units
   if (rmc.unit.temp == "K") {
-    P$temperature = P$temperature + 272.15 # From Kelvin to Celsius
+    P$temperature = P$temperature - 273.15
   } else if (rmc.unit.temp == "F") {
     P$temperature = (P$temperature - 32) * (5/9) # From Fahrenheit to Celsius
   }
