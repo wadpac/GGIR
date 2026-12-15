@@ -104,8 +104,9 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
                                     fnames.ms5raw, ffdone, EXT, verbose,
                                     params_general = c(), params_phyact = c(), params_247 = c(),
                                     params_cleaning = c()) {
+    milestone_name = paste0(gsub("[.]csv|[.]RData", "", fnames.ms5raw[i]), ".RData")
     if (length(ffdone) > 0) {
-      if (length(which(ffdone == fnames.ms5raw[i])) > 0) {
+      if (length(which(ffdone == milestone_name)) > 0) {
         skip = 1 #skip this file because it was analysed before")
       } else {
         skip = 0 #do not skip this file
@@ -565,10 +566,8 @@ g.part6 = function(datadir = c(), metadatadir = c(), f0 = c(), f1 = c(),
           if (length(GGIRversion) != 1) GGIRversion = sessionInfo()$otherPkgs$GGIR$Version
         }
         output_part6$GGIRversion = GGIRversion
-        save(output_part6, cosinor_ts, GGIRversion, file = paste0(metadatadir,
-                                                                  ms6.out, "/", gsub(pattern = "[.]csv|[.]RData",
-                                                                                     replacement = "",
-                                                                                     x = fnames.ms5raw[i]), ".RData"))
+        save(output_part6, cosinor_ts, GGIRversion,
+             file = paste0(metadatadir, ms6.out, "/", milestone_name))
       }
       rm(output_part6, summary)
     }
