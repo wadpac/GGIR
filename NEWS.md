@@ -1,3 +1,7 @@
+# CHANGES IN GGIR VERSION 3.4-1
+
+- Part 2: Align cadence and acceleration epochs when calculating event bouts for day segments.
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
