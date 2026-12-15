@@ -541,43 +541,18 @@ g.analyse.perday = function(ndays, firstmidnighti, time, nfeatures,
               varnum = as.numeric(as.matrix(vari[,mi])) # Note: varnum is one column of vari
               
               #==============================
-              # varnum_step
               isAccMetric = minames[mi] %in% c("ENMO","LFENMO", "BFEN", "EN", "HFEN", "HFENplus", "MAD", "ENMOa",
                                                "ZCX", "ZCY", "ZCZ", "BrondCount_x", "BrondCount_y",
                                                "BrondCount_z", "NeishabouriCount_x", "NeishabouriCount_y",
                                                "NeishabouriCount_z", "NeishabouriCount_vm", "ExtAct",
                                                "ExtHeartRate")
-              # Also extract event metric for later detection of event bouts
-              # in combination with this accMetric
+              # Use the same padded and sliced epochs for events and acceleration.
               varnum_event = list()
               if (isAccMetric && length(ExtFunColsi) > 0) {
-                if ("event" %in% reporttypes) {
-                  # there might be more than 1 event metric
-                  eventMetrics = which(reporttypes == "event")
-                  for (eventMetric in eventMetrics) {
-                    column_event = which(colnames(vari) == myfun$colnames[eventMetric])
-                    this_varnum_event = as.numeric(as.matrix(vari[,column_event]))
-                    Ndatapoints = nrow(averageday)
-                    if (NRV < Ndatapoints) {
-                      if (di == 1) {
-                        this_varnum_event = c(averageday[1:abs(deltaLength), column_event], 
-                                              this_varnum_event)
-                      } else {
-                        a56 = Ndatapoints - abs(deltaLength)
-                        a57 = Ndatapoints
-                        this_varnum_event = c(this_varnum_event, averageday[a56:a57, column_event])
-                      }
-                    }
-                    if (anwi_index != 1) {
-                      if (length(anwindices) > 0) {
-                        this_varnum_event = as.numeric(this_varnum_event[anwindices]) #cut short varnum_event to match day segment of interest
-                      } else {
-                        this_varnum_event = c()
-                      }
-                    }
-                    varnum_event[[myfun$colnames[eventMetric]]] = this_varnum_event
-                  }
-                }
+                event_metrics = intersect(myfun$colnames[reporttypes == "event"], colnames(vari))
+                varnum_event = lapply(stats::setNames(event_metrics, event_metrics), function(metric) {
+                  as.numeric(as.matrix(vari[, metric]))
+                })
               }
               #=====
               gUnitMetric = length(grep(x = colnames(vari)[mi], pattern = "BrondCount|ZCX|ZCY|ZCZ|marker|NeishabouriCount|ExtAct|ExtHeartRate", invert = TRUE)) > 0
