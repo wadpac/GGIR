@@ -165,11 +165,11 @@ g.sibreport = function(ts, ID, epochlength, logs_diaries=c(), desiredtz="") {
       
       imputecodelog_tmp = imputecodelog[which(imputecodelog$ID == ID), ]
       if (length(sleeplogreport) > 0) {
-        sleeplogreport = merge(sleeplogreport, imputecodelog_tmp, by = c("ID", "date"))
+        sleeplogreport = merge(sleeplogreport, imputecodelog_tmp, by = c("ID", "date"), all.x = TRUE)
         sleeplogreport = sleeplogreport[, which(colnames(sleeplogreport) != "date")]
       }
       if (length(bedlogreport) > 0) {
-        bedlogreport = merge(bedlogreport, imputecodelog_tmp, by = c("ID", "date"))
+        bedlogreport = merge(bedlogreport, imputecodelog_tmp, by = c("ID", "date"), all.x = TRUE)
         bedlogreport = bedlogreport[, which(colnames(bedlogreport) != "date")]
       }
     }
