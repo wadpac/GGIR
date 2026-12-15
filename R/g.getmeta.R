@@ -297,6 +297,7 @@ g.getmeta = function(datafile, params_metrics = c(), params_rawdata = c(),
       LD = nrow(data)
       if (LD < (ws*sf) && i == 1) {
         warning('\nWarning data too short for doing non-wear detection 3\n')
+        filetooshort = TRUE
         isLastBlock = TRUE
         LD = 0 #ignore rest of the data and store what has been loaded so far.
       }
