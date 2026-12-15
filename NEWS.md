@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
+
 - Part 5: Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.
 
 - Part 1: Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
