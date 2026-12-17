@@ -1,11 +1,10 @@
-g.create.sp.mat = function(nsp,spo,sleepdet.t,daysleep=FALSE) {
+g.create.sp.mat = function(nsp,spo, sleepdet.t, daysleep=FALSE) {
   # function to convert data into sleep period matrix part of g.part4.R  
-  if (daysleep == FALSE) {
-    th2 = 12
-  } else {
-    th2 = 18
-  }  
-  weekdays = c("Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday")
+  # The night window from part 3 always runs from noon to noon, also for
+  # daysleepers, so noon is the day border to decide on the calendar date.
+  # Argument daysleep is kept for backward compatibility.
+  th2 = 12
+  weekdays = c("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
   for (sp in 1:nsp) {
     spo[sp,1] = sp
     tmp7 = format(sleepdet.t$sib.onset.time[which(sleepdet.t$sib.period == sp)])[1]
@@ -45,10 +44,10 @@ g.create.sp.mat = function(nsp,spo,sleepdet.t,daysleep=FALSE) {
           } else { #start and end at the same day
             if (tmp10w > th2) { #end of last sleep period starts at first day (end of night is before midnight)
               wdayname = weekdays[wday_safe]
-              calendar_date = paste(soso$mday,"/",(soso$mon+1),"/",(soso$year+1900),sep="")
+              calendar_date = paste(soso$mday, "/", (soso$mon+1), "/", (soso$year+1900), sep="")
             } else { #second day
-              tmp7 = as.POSIXlt(tmp7) - (24*3600) #change date
-              soso = unclass(as.POSIXlt(tmp7))
+              # subtract one calendar day (not 24 hours, to be robust to DST)
+              soso = unclass(as.POSIXlt(as.Date(as.POSIXlt(tmp7)) - 1))
               wday = soso$wday #day of the week 0-6 and 0 is Sunday
               wday = wday + 1 #change to 1-7 number
               wdayname = weekdays[wday]
