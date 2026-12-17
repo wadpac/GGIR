@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 4: Fixed `calendar_date` in the night summary, which could repeat the date of the previous night for daysleeper nights with all sustained inactivity bouts between noon and 6pm, and for the night of the spring daylight saving time change.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
