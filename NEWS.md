@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 1: Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
