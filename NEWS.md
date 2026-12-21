@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
