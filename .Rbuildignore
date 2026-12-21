@@ -15,6 +15,7 @@ RELEASE_CYCLE.md
 ^pkgdown$
 ^vignettes/chapter*
 ^dev-functions$
+^testfolder$
 ^user-scripts$
 .zenodo.json
 ^doc$

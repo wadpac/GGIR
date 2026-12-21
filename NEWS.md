@@ -1,46 +1,40 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
-- Part 1: Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.
-- Part 1: Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
-
 - General: Pass arguments correctly from the legacy `g.shell.GGIR()` function to `GGIR()`.
-- Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
 
-- Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
+- Part 1:
+  - Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.
+  - Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
+  - Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
+  - Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
+
 - Part 2:
+  - Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
+  - Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
+  - Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.
   - Fixed column names of the intensity gradient over the full recording, which were stored as "\_fullRecording". #1568
   - Fixed names of the LX and MX variables over the full recording when more than one acceleration metric is used, which were labelled with the last metric and a ".1" suffix. #1568
-
-- Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
-- Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
-- Part 2:
+  - Align cadence and acceleration epochs when calculating event bouts for day segments.
   - LX and MX of cadence (external functions) are now stored as NA when they cannot be calculated (e.g., on a segment shorter than winhr), instead of being skipped. Skipping them produced duplicated column names and misaligned values in part2_dayeventsummary.csv and part2_daytypesummary.csv. #1568
   - Cadence summaries preserve the original units of heart rate, counts, ExtAct and external scalar outputs. Only acceleration metrics in *g* are grouped by intensity thresholds in m*g*.
   - Percentiles of acceleration within the LX and MX of cadence (step count external functions) are now named per acceleration metric (e.g., L5_cad_q50_ENMO_mg instead of L5_cad_q50acc) and expressed in m*g*. Before, with more than one metric the names were duplicated (".1", ".2" suffixes) and the values were in *g*. #1568
-
-- Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
-- Part 6: Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
-
-- Part 6: Reconstruct timestamps in the requested time zone from Part 5 CSV time series and reuse completed milestones when processing the same CSV files again.
-
-- Part 6: Report the correct filename when parallel processing fails for a file in a selected subset.
-- Part 5: Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
-
-- Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
-
-- Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
-
-- Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
+  - Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
 
-- Part 5: Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.
+- Part 5:
+  - Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
+  - Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
+  - Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
+  - Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.
 
-- Part 1: Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
+- Part 6:
+  - Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
+  - Reconstruct timestamps in the requested time zone from Part 5 CSV time series and reuse completed milestones when processing the same CSV files again.
+  - Report the correct filename when parallel processing fails for a file in a selected subset.
+  - Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
-- Part 2: Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.
-
-- Part 2: Align cadence and acceleration epochs when calculating event bouts for day segments.
+- Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
 
 # CHANGES IN GGIR VERSION 3.4-0
 
