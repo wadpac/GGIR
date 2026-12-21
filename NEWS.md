@@ -1,5 +1,6 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
 - Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
 - Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
 - Part 6: Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
