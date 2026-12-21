@@ -1,5 +1,9 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 5: Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
+
+- Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
