@@ -30,3 +30,31 @@ test_that("g.sibreport creates expected object", {
   expect_equal(format(SIBREPORT$start[8]), "2021-03-03 15:02:00")
   expect_equal(format(SIBREPORT$end[8]), "2021-03-03 15:04:00")
 })
+
+test_that("Diary reports retain intervals without imputation codes and handle midnight", {
+  tz = "UTC"
+  ID = 101
+  ts = data.frame(time = as.POSIXct("2024-01-02 02:00:00", tz = tz) + (0:4) * 60,
+                  diur = 0, sibdetection = 0, ACC = 0)
+  dates = as.Date(c("2024-01-01", "2024-01-02"))
+  diaries = list(
+    sleeplog = data.frame(ID = ID, night = 1:2, sleeponset = c("02:00:00", "23:00:00"),
+                          sleepwake = c("07:00:00", "06:00:00")),
+    bedlog = data.frame(ID = ID, night = 1:2, inbed = c("00:00:00", "22:30:00"),
+                       outbed = c("07:30:00", "06:30:00")),
+    nonwearlog = data.frame(ID = ID, date = dates[1], start = "23:30:00", end = "00:00:00"),
+    imputecodelog = data.frame(ID = ID, date = dates[1], imputecode = "2"),
+    dateformat = "%Y-%m-%d"
+  )
+  result = g.sibreport(ts, ID, epochlength = 60, logs_diaries = diaries, desiredtz = tz)
+  sleep = result[result$type == "sleeplog", ]
+  bed = result[result$type == "bedlog", ]
+  nonwear = result[result$type == "nonwear", ]
+  expect_equal(nrow(result), 5)
+  expect_equal(sleep$start, as.POSIXct(c("2024-01-02 02:00:00", "2024-01-02 23:00:00"), tz = tz))
+  expect_equal(bed$start, as.POSIXct(c("2024-01-02 00:00:00", "2024-01-02 22:30:00"), tz = tz))
+  expect_equal(as.character(sleep$imputecode), c("2", NA))
+  expect_equal(as.character(bed$imputecode), c("2", NA))
+  expect_equal(nonwear$end, as.POSIXct("2024-01-02 00:00:00", tz = tz))
+  expect_equal(nonwear$duration, 30)
+})
