@@ -1,5 +1,9 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 1: Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
+
+- General: Pass arguments correctly from the legacy `g.shell.GGIR()` function to `GGIR()`.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
