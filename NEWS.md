@@ -1,5 +1,7 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
