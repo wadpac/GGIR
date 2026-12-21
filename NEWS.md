@@ -21,6 +21,8 @@
 - Part 6: Report the correct filename when parallel processing fails for a file in a selected subset.
 - Part 5: Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
 
+- Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
+
 - Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
 
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
