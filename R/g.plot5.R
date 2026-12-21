@@ -56,8 +56,9 @@ g.plot5 = function(metadatadir = c(), dofirstpage = FALSE, viewingwindow = 1,
   }
   # loop through files
   for (i in f0:f1) {
+    report_filename = paste0("old_report_", fnames_ms3_withoutRDa[i], ".pdf")
     if (length(ffdone) > 0) {
-      if (length(which(ffdone == paste0("Report_", fnames_ms3_withoutRDa[i], ".pdf"))) > 0) {
+      if (any(c(report_filename, paste0("Report_", fnames_ms3_withoutRDa[i], ".pdf")) %in% ffdone)) {
         skip = 1 #skip this file because it was analysed before")
       } else {
         skip = 0 #do not skip this file
@@ -97,8 +98,7 @@ g.plot5 = function(metadatadir = c(), dofirstpage = FALSE, viewingwindow = 1,
         ws3 = M$windowsizes[1]
         ws2 = M$windowsizes[2]
         if (nrow(sib.cla.sum) == 0) next
-        pdf(paste0(metadatadir, "/results/file summary reports/old_report_",
-                   fnames_ms1_stripped[sel], ".pdf"), paper = "a4",
+        pdf(file.path(metadatadir, "results", "file summary reports", report_filename), paper = "a4",
             width = 0, height = 0)
         
         # P2daysummary_tmp = P2daysummary[which(P2daysummary$filename == fnames_ms1_stripped[sel]),]
