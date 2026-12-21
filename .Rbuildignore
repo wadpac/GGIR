@@ -27,6 +27,8 @@ index.md
 ^vignettes/SleepRegularityIndex.Rmd
 ^vignettes/DateTimeFormatsInR.Rmd
 ^vignettes/LightLogR.Rmd
+^vignettes/MilestoneData.Rmd
+^vignettes/VisualReports.Rmd
 .nojekyll
 ^\.positai$
 ^\.claude$

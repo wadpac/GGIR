@@ -18,7 +18,7 @@ test_that("Part 5 dictionaries describe activity, sleep, and light variables", {
   dictionary = read.csv2(file.path(results, "variableDictionary", "part5_dictionary_daysummary.csv"))
   expect_identical(dictionary$Variable, columns)
   definitions = setNames(dictionary$Definition, dictionary$Variable)
-  expect_match(definitions[["dur_day_MVPA_bts_10_min"]], "bouts of 10 min moderate-to-vigorous")
+  expect_match(definitions[["dur_day_MVPA_bts_10_min"]], "bouts of at least 10 min moderate-to-vigorous")
   expect_match(definitions[["dur_day_MOD_unbt_min"]], "unbouted moderate physical activity (0-10 min)", fixed = TRUE)
   expect_match(definitions[["spt_sleep_efficiency_perc"]], "Sleep efficiency after onset")
   expect_match(definitions[["spt_wakeup_ts"]], "(hh:mm:ss)", fixed = TRUE)
