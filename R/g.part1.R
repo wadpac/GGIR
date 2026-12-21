@@ -16,7 +16,7 @@ g.part1 = function(datadir = c(), metadatadir = c(), f0 = 1, f1 = c(), myfun = c
   params_cleaning = params$params_cleaning
   params_general = params$params_general
   
-  if (f1 == 0) warning("\nWarning: f1 = 0 is not a meaningful value")
+  if (isTRUE(f1 == 0)) warning("\nWarning: f1 = 0 is not a meaningful value")
   filelist = isfilelist(datadir)
   if (ismovisens(datadir)) filelist = TRUE
 
@@ -68,7 +68,7 @@ g.part1 = function(datadir = c(), metadatadir = c(), f0 = 1, f1 = c(), myfun = c
   }
 
   if (length(f0) ==  0) f0 = 1
-  if (length(f1) ==  0) f1 = length(fnames)
+  if (length(f1) == 0 || f1 == 0) f1 = length(fnames)
   if (f0 > length(fnames)) f0 = 1
   if (f1 > length(fnames)) f1 = length(fnames)
   #========================================================================
@@ -444,7 +444,7 @@ g.part1 = function(datadir = c(), metadatadir = c(), f0 = 1, f1 = c(), myfun = c
     on.exit(parallel::stopCluster(cl))
     for (oli in 1:length(output_list)) { # logged error and warning messages
       if (is.null(unlist(output_list[oli])) == FALSE) {
-        if (verbose == TRUE) cat(paste0("\nErrors and warnings for ",fnames[oli]))
+        if (verbose == TRUE) cat(paste0("\nErrors and warnings for ", fnames[f0 + oli - 1]))
         print(unlist(output_list[oli])) # print any error and warnings observed
       }
     }

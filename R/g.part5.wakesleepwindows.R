@@ -95,7 +95,7 @@ g.part5.wakesleepwindows = function(ts, part4_output, desiredtz, nightsi,
         # timestamp. Otherwise, if sleep onset is before the first timestamp, then the 
         # whole time series is set to sleep period time (only occurs in nights with
         # cleaningcode = 5 in part 4 (no accelerometer data available, but spt extracted from sleeplog))
-        s1 = nrow(ts)
+        s1 = nrow(ts) + 1L
       }
     }
     

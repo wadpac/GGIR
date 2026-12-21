@@ -1,4 +1,4 @@
-# CHANGES IN GGIR VERSION 3.3-???
+# CHANGES IN GGIR VERSION 3.4-1
 
 - Part 5: Updates related to nap detection.
 
@@ -21,6 +21,43 @@
   - Parameter require_good_neighbours_part5 added to control whether both neighbouring two SPT windows need to be guided by sleeplog (if available) and have sufficient wear time.
 
 - Part 2: Parameter nonwearFilterWindow can now also use diary path directly, which now allows for filtering based on a one or specific diary while qwindow can be used for day segment analysis #1373
+
+- Part 1: Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.
+- Part 1: Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
+
+- General: Pass arguments correctly from the legacy `g.shell.GGIR()` function to `GGIR()`.
+- Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
+
+- Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
+- Part 2:
+  - Fixed column names of the intensity gradient over the full recording, which were stored as "\_fullRecording". #1568
+  - Fixed names of the LX and MX variables over the full recording when more than one acceleration metric is used, which were labelled with the last metric and a ".1" suffix. #1568
+
+- Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
+- Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
+- Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
+- Part 6: Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
+
+- Part 6: Reconstruct timestamps in the requested time zone from Part 5 CSV time series and reuse completed milestones when processing the same CSV files again.
+
+- Part 6: Report the correct filename when parallel processing fails for a file in a selected subset.
+- Part 5: Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
+
+- Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
+
+- Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
+
+- Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
+
+- Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
+
+- Part 5: Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.
+
+- Part 1: Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.
+
+- Part 2: Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.
+
+- Part 2: Align cadence and acceleration epochs when calculating event bouts for day segments.
 
 # CHANGES IN GGIR VERSION 3.4-0
 

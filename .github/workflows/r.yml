@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 name: R-CMD-check.yaml
 
@@ -12,6 +14,7 @@ permissions: read-all
 
 jobs:
   R-CMD-check:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
     runs-on: ${{ matrix.config.os }}
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
@@ -20,16 +23,15 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,   r: 'release'}
 
-    env:
+    env: &check-env
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
 
-    steps:
+    steps: &check-steps
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-tinytex@v2
       - uses: r-lib/actions/setup-pandoc@v2
@@ -48,3 +50,18 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
+
+  R-CMD-check-macOS:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       (github.event.action == 'ready_for_review' ||
+        (github.event.action == 'opened' && !github.event.pull_request.draft)))
+    runs-on: macos-latest
+    name: macos-latest (release)
+    strategy:
+      matrix:
+        config:
+          - {os: macos-latest, r: 'release'}
+    env: *check-env
+    steps: *check-steps
