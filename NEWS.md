@@ -13,6 +13,11 @@
 
 - Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
 - Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
+- Part 2:
+  - LX and MX of cadence (external functions) are now stored as NA when they cannot be calculated (e.g., on a segment shorter than winhr), instead of being skipped. Skipping them produced duplicated column names and misaligned values in part2_dayeventsummary.csv and part2_daytypesummary.csv. #1568
+  - Cadence summaries preserve the original units of heart rate, counts, ExtAct and external scalar outputs. Only acceleration metrics in *g* are grouped by intensity thresholds in m*g*.
+  - Percentiles of acceleration within the LX and MX of cadence (step count external functions) are now named per acceleration metric (e.g., L5_cad_q50_ENMO_mg instead of L5_cad_q50acc) and expressed in m*g*. Before, with more than one metric the names were duplicated (".1", ".2" suffixes) and the values were in *g*. #1568
+
 - Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
 - Part 6: Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
 
