@@ -72,6 +72,7 @@ Imports:
     unisensR,
     zoo
 Suggests: 
+    graphics,
     knitr,
     rmarkdown,
     testthat
