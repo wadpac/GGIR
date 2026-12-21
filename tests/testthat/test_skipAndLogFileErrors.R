@@ -56,7 +56,7 @@ test_that("Part 1 logs a failed input in a subset and applies saved calibration 
                                do.cal = FALSE, backup.cal.coef = calibration, desiredtz = "UTC",
                                minimumFileSizeMB = 0, windowsizes = c(60, 240, 240)))
 
-  expected = if (parallel) "Errors and warnings for invalid.wav" else "- invalid.wav:"
+  expected = if (parallel) "Errors and warnings for invalid.wav" else "-invalid.wav:"
   expect_true(any(grepl(expected, log, fixed = TRUE)))
   basic = file.path(metadatadir, "meta", "basic")
   expect_equal(list.files(basic), "meta_valid.gt3x.RData")
