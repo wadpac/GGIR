@@ -109,8 +109,6 @@ g.report.part5_dictionary = function(metadatadir, params_output) {
       }
       # if the variable is not in baseDictionary, extract definition:
       if (is.null(what)) {
-        # split up variable name 
-        elements = unlist(strsplit(cnames[coli], "[.]|_"))
         # WHAT -------------------------------------------------------------
         if ("dur" %in% elements | "nonwear" %in% elements) {
           what = "Time accumulated"

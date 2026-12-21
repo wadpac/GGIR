@@ -167,3 +167,45 @@ test_that("Neighbouring recordings are correctly appended", {
   expect_equal(unique(M$metashort$accmetric), 4)
   if (dir.exists("./testfolder"))  unlink("./testfolder", recursive = TRUE)
 })
+
+test_that("Part 2 reports the source files for each separate group of appended recordings", {
+  metadatadir = tempfile("ggir-appended-groups-")
+  on.exit(unlink(metadatadir, recursive = TRUE), add = TRUE)
+  basic = file.path(metadatadir, "meta", "basic")
+  dir.create(basic, recursive = TRUE)
+  dir.create(file.path(metadatadir, "results", "QC"), recursive = TRUE)
+  fixtures = new.env()
+  data(list = c("data.getmeta", "data.inspectfile", "data.calibrate"),
+       package = "GGIR", envir = fixtures)
+  desiredtz_part1 = "UTC"
+  filenames = paste0("101_", letters[1:5], ".bin")
+  starts = as.POSIXct("2024-01-01 12:00:00", tz = "UTC") + c(0, 1, 7, 8, 14) * 86400
+  for (i in seq_along(filenames)) {
+    M = fixtures$data.getmeta
+    I = fixtures$data.inspectfile
+    C = fixtures$data.calibrate
+    I$filename = filenames[i]
+    series_names = c("metashort", "metalong")
+    for (j in seq_along(series_names)) {
+      series = series_names[j]
+      epoch_size = M$windowsizes[j]
+      M[[series]] = M[[series]][seq_len(86400 / epoch_size), ]
+      M[[series]]$timestamp = POSIXtime2iso8601(
+        starts[i] + (seq_len(nrow(M[[series]])) - 1) * epoch_size, tz = "UTC"
+      )
+    }
+    save(M, I, C, desiredtz_part1, file = file.path(basic, paste0("meta_", filenames[i], ".RData")))
+  }
+  appendRecords(metadatadir, desiredtz = "UTC", idloc = 2, maxRecordingInterval = 1)
+  expect_equal(list.files(basic), paste0("meta_", filenames[c(1, 3, 5)], ".RData"))
+
+  g.part2(metadatadir = metadatadir, f0 = 1, f1 = 3, idloc = 2, desiredtz = "UTC",
+          maxRecordingInterval = 1, do.parallel = FALSE, verbose = FALSE)
+  g.report.part2(metadatadir, params_output = load_params("output")$params_output,
+                 desiredtz = "UTC", verbose = FALSE)
+  summary = read.csv(file.path(metadatadir, "results", "part2_summary.csv"))
+  expect_equal(summary$filename, filenames[c(1, 3, 5)])
+  expect_equal(summary$NappendedRecordings, c(1, 1, 0))
+  expect_equal(summary$names_appendedRecordings, c(paste(filenames[1:2], collapse = " "),
+                                                    paste(filenames[3:4], collapse = " "), filenames[5]))
+})

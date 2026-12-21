@@ -151,7 +151,7 @@ g.impute = function(M, I, params_cleaning = c(), desiredtz = "",
       }
       # trim start
       if (length(firstmidnighti) > 0 && !is.na(firstmidnighti)) {
-        r4[1:(firstmidnighti - 1)] = 1
+        r4[seq_len(firstmidnighti - 1)] = 1
         study_dates_log_used[1] = TRUE
       } else {
         # if midnight timestamp for the date is not available,
