@@ -26,8 +26,6 @@ jobs:
           needs: coverage
 
       - name: Test coverage
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: |
           coverage <- covr::package_coverage(
             quiet = FALSE,

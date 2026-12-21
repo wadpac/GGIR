@@ -1,14 +1,5 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
-- Part 2:
-  - Fixed column names of the intensity gradient over the full recording, which were stored as "\_fullRecording". #1568
-  - Fixed names of the LX and MX variables over the full recording when more than one acceleration metric is used, which were labelled with the last metric and a ".1" suffix. #1568
-  - LX and MX of cadence (external functions) are now stored as NA when they cannot be calculated (e.g., on a segment shorter than winhr), instead of being skipped. Skipping them produced duplicated column names and misaligned values in part2_dayeventsummary.csv and part2_daytypesummary.csv. #1568
-  - Percentiles of acceleration within the LX and MX of cadence (step count external functions) are now named per acceleration metric (e.g., L5_cad_q50_ENMO_mg instead of L5_cad_q50acc) and expressed in m*g*. Before, with more than one metric the names were duplicated (".1", ".2" suffixes) and the values were in *g*. #1568
-  - Fixed column index after the Fitbit file health variables, which caused the subsequent person level variables to overwrite earlier columns of part2_summary.csv. #1568
-
-- Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
-
 - Reports, data dictionaries:
   - Data dictionaries (folder results/variableDictionary) are now also generated for the part 2, part 4, and part 6 reports, and for external function reports (both "event" and "type"). #1568
   - In part 5 dictionary, added definitions for variables that were not covered (nap and rest overlap variables, GGIRversion, folder structure, Nmarkerbutton_used, Nvalidsegments_AL10F), bout durations in Nbouts variables. #1568
