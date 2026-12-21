@@ -1,5 +1,8 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 1: Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
+
+- General: Pass arguments correctly from the legacy `g.shell.GGIR()` function to `GGIR()`.
 - Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
 
 - Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
