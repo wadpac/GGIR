@@ -1,5 +1,11 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Part 6: Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.
+
+- Part 6: Reconstruct timestamps in the requested time zone from Part 5 CSV time series and reuse completed milestones when processing the same CSV files again.
+
+- Part 6: Report the correct filename when parallel processing fails for a file in a selected subset.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
