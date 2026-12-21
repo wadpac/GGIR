@@ -7,6 +7,10 @@
 - Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
 
 - Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
+- Part 2:
+  - Fixed column names of the intensity gradient over the full recording, which were stored as "\_fullRecording". #1568
+  - Fixed names of the LX and MX variables over the full recording when more than one acceleration metric is used, which were labelled with the last metric and a ".1" suffix. #1568
+
 - Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
 - Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
 - Part 2:
@@ -20,6 +24,8 @@
 
 - Part 6: Report the correct filename when parallel processing fails for a file in a selected subset.
 - Part 5: Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.
+
+- Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. #1568
 
 - Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
 

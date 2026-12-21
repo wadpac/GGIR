@@ -23,3 +23,37 @@ test_that("Part 2 calculates separate bouts for each event channel and day segme
     }
   }
 })
+
+test_that("Part 2 applies activity diary windows only on dates with diary entries", {
+  start = as.POSIXct("2024-01-01 00:00:00", tz = "UTC")
+  timestamps = start + (0:2879) * 60
+  signals = data.frame(ENMO = rep(0.1, length(timestamps)),
+                       activity = factor(rep("walk", length(timestamps))))
+  myfun = list(colnames = "activity", reporttype = "type", outputtype = "character")
+  qwindow = data.frame(date = as.Date("2024-01-01"))
+  qwindow$qwindow_times = list(c("08:00", "16:00"))
+  qwindow$qwindow_names = list(c("start", "end"))
+  qwindow$qwindow_values = list(c(8, 16))
+
+  summary = analyse_minute_epochs(timestamps, signals, qwindow = qwindow, myfun = myfun)
+
+  expect_equal(as.numeric(summary[["ExtFunType_tot_activity_walk_0-24hr"]]), c(1440, 1440))
+  expect_equal(summary[["N_hours_start-endhr"]], c("8", ""))
+  expect_equal(summary[["ExtFunType_tot_activity_walk_start-endhr"]], c("480", ""))
+})
+
+test_that("Part 2 keeps categorical totals limited to observed parts of a day", {
+  start = as.POSIXct("2024-01-01 15:00:00", tz = "UTC")
+  end = as.POSIXct("2024-01-03 08:59:00", tz = "UTC")
+  timestamps = seq(start, end, by = "min")
+  activity = ifelse(format(timestamps, "%H", tz = "UTC") %in% sprintf("%02d", 8:17),
+                    "walk", "rest")
+  signals = data.frame(ENMO = rep(0.1, length(timestamps)), activity = factor(activity))
+  myfun = list(colnames = "activity", reporttype = "type", outputtype = "character")
+
+  summary = analyse_minute_epochs(timestamps, signals, myfun = myfun)
+
+  expect_equal(as.numeric(summary[["N hours"]]), c(9, 24, 9))
+  expect_equal(as.numeric(summary[["ExtFunType_tot_activity_walk_0-24hr"]]), c(180, 600, 60))
+  expect_equal(as.numeric(summary[["ExtFunType_tot_activity_rest_0-24hr"]]), c(360, 840, 480))
+})
