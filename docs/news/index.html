@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GGIR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4-0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.4-1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,7 +87,47 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="3.4-0" id="changes-in-ggir-version-34-0">CHANGES IN GGIR VERSION 3.4-0<a class="anchor" aria-label="anchor" href="#changes-in-ggir-version-34-0"></a></h2>
+<h2 class="pkg-version" data-toc-text="3.4-1" id="changes-in-ggir-version-34-1">CHANGES IN GGIR VERSION 3.4-1<a class="anchor" aria-label="anchor" href="#changes-in-ggir-version-34-1"></a></h2>
+<ul><li><p>General: Pass arguments correctly from the legacy <code><a href="../reference/g.shell.GGIR.html">g.shell.GGIR()</a></code> function to <code><a href="../reference/GGIR.html">GGIR()</a></code>.</p></li>
+<li>
+<p>Part 1:</p>
+<ul><li>Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.</li>
+<li>Process through the last file when <code>f1</code> is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.</li>
+<li>Preserve the first measured epoch after a long recording gap at both short and long epoch resolutions.</li>
+<li>Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.</li>
+</ul></li>
+<li>
+<p>Part 2:</p>
+<ul><li>Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.</li>
+<li>Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.</li>
+<li>Corrected row indexing in the existing daylight-saving adjustment so the repeated hour is removed from standardised daily totals without dropping metric columns.</li>
+<li>Fixed column names of the intensity gradient over the full recording, which were stored as “_fullRecording”. <a href="https://github.com/wadpac/GGIR/issues/1568" class="external-link">#1568</a></li>
+<li>Fixed names of the LX and MX variables over the full recording when more than one acceleration metric is used, which were labelled with the last metric and a “.1” suffix. <a href="https://github.com/wadpac/GGIR/issues/1568" class="external-link">#1568</a></li>
+<li>Align cadence and acceleration epochs when calculating event bouts for day segments.</li>
+<li>LX and MX of cadence (external functions) are now stored as NA when they cannot be calculated (e.g., on a segment shorter than winhr), instead of being skipped. Skipping them produced duplicated column names and misaligned values in part2_dayeventsummary.csv and part2_daytypesummary.csv. <a href="https://github.com/wadpac/GGIR/issues/1568" class="external-link">#1568</a></li>
+<li>Cadence summaries preserve the original units of heart rate, counts, ExtAct and external scalar outputs. Only acceleration metrics in <em>g</em> are grouped by intensity thresholds in m<em>g</em>.</li>
+<li>Percentiles of acceleration within the LX and MX of cadence (step count external functions) are now named per acceleration metric (e.g., L5_cad_q50_ENMO_mg instead of L5_cad_q50acc) and expressed in m<em>g</em>. Before, with more than one metric the names were duplicated (“.1”, “.2” suffixes) and the values were in <em>g</em>. <a href="https://github.com/wadpac/GGIR/issues/1568" class="external-link">#1568</a></li>
+<li>Visual reports: Acceleration in the data quality png (results/QC/plots_part2) is now plotted in mg, consistent with its y-axis label. <a href="https://github.com/wadpac/GGIR/issues/1568" class="external-link">#1568</a></li>
+</ul></li>
+<li><p>Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.</p></li>
+<li>
+<p>Part 5:</p>
+<ul><li>Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.</li>
+<li>Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.</li>
+<li>Derive data dictionary qualifiers separately for each variable and reuse existing legacy PDF reports when overwriting is disabled.</li>
+<li>Preserve local calendar dates in Parquet epoch exports and retain epoch data from recordings with different sensor columns in the nested Parquet output.</li>
+</ul></li>
+<li>
+<p>Part 6:</p>
+<ul><li>Warn when both analyses are disabled. If the requested threshold folder is missing, use the first available Part 5 threshold folder containing time series and report which one was selected.</li>
+<li>Reconstruct timestamps in the requested time zone from Part 5 CSV time series and reuse completed milestones when processing the same CSV files again.</li>
+<li>Report the correct filename when parallel processing fails for a file in a selected subset.</li>
+<li>Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.</li>
+</ul></li>
+<li><p>Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.</p></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="3.4-0" id="changes-in-ggir-version-34-0">CHANGES IN GGIR VERSION 3.4-0<a class="anchor" aria-label="anchor" href="#changes-in-ggir-version-34-0"></a></h2><p class="text-muted">CRAN release: 2026-11-08</p>
 <ul><li><p>Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. <a href="https://github.com/wadpac/GGIR/issues/1550" class="external-link">#1550</a></p></li>
 <li><p>Part 2 + 5: Added support for external functions that classify epochs into categorical types (<code>reporttype = "type"</code>), including type-specific duration, acceleration, and bout summaries. <a href="https://github.com/wadpac/GGIR/issues/1126" class="external-link">#1126</a></p></li>
 <li><p>Visual report: Show external function types (<code>reporttype = "type"</code>) as coloured strips and step counts as a cadence bar row in the per-file PDF. <a href="https://github.com/wadpac/GGIR/issues/1126" class="external-link">#1126</a></p></li>

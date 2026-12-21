@@ -21,8 +21,8 @@ publications.
 |-------------------|------------------------------------------------------|
 | Package:          | GGIR                                                 |
 | Type:             | Package                                              |
-| Version:          | 3.4-0                                                |
-| Date:             | 2026-11-08                                           |
+| Version:          | 3.4-1                                                |
+| Date:             | 2026-12-21                                           |
 | License:          | Apache License (== 2.0)                              |
 | Discussion group: | https://groups.google.com/forum/#!forum/rpackageggir |
 
