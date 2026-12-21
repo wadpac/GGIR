@@ -18,6 +18,7 @@
 
 - Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
 
+- Part 1: Correct the conversion of raw CSV temperatures from Kelvin to Celsius, flag recordings too short for nonwear detection and preserve vector magnitude counts when adding external features.
 - Part 1: Process through the last file when `f1` is omitted or zero. A zero value also triggers a warning. Report the correct filename when parallel processing fails for a file in a selected subset.
 
 - General: Pass arguments correctly from the legacy `g.shell.GGIR()` function to `GGIR()`.
