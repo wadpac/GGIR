@@ -13,8 +13,8 @@ test_that("explicit input paths are returned in the supplied order", {
 
 test_that("Movisens discovery returns recordings and warns about missing acc.bin", {
   directory = tempfile()
-  recording = file.path(directory, "recording")
-  missing = file.path(directory, "missing-accelerometer")
+  recording = file.path(directory, "study[1]", "recording")
+  missing = file.path(directory, "missing-accelerometer[")
   dir.create(recording, recursive = TRUE)
   dir.create(missing)
   on.exit(unlink(directory, recursive = TRUE), add = TRUE)

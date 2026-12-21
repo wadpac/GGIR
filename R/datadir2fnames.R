@@ -25,7 +25,7 @@ datadir2fnames = function(datadir,filelist) {
         if (fld %in% foldersWithAccBin) next # folder contains acc.bin
 
         # do any subfolders contain acc.bin?
-        if (!any(grepl(paste(fld, '/', sep = ''), foldersWithAccBin))) {
+        if (!any(startsWith(foldersWithAccBin, paste0(fld, "/")))) {
           noAccBin = c(noAccBin, fld)
         }
       }
