@@ -1,5 +1,9 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
+
+- Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
+
 - Part 6: Keep timestamps aligned when filling closely spaced gaps and correct hourly analysis boundaries relative to the start and end of the recording.
 
 - Part 4: Match Part 5 sleep measures by recording and night so repeated recordings from the same participant receive the correct values.
