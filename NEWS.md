@@ -1,5 +1,8 @@
 # CHANGES IN GGIR VERSION 3.4-1
 
+- Sleep and bed diary reports: Assign end times after midnight to the following date and retain diary intervals without matching imputation codes.
+
+- Part 5: Require both sleep onset and wake times before using a diary entry to fill a missing night. Keep the final epoch outside the sleep window when sleep starts after the recording ends.
 - Part 2: Count Axivity block ID discontinuities in recording order and report sampling rate deviations using the available quality control data. Retain Fitbit file health measures in file summaries.
 - Appending recordings: Keep the correct source metadata for each group of recordings when combining multiple groups.
 - Imputation: Retain the first epoch at the study date cutoff and apply overnight nonwear windows to the correct local dates on either side of midnight.
