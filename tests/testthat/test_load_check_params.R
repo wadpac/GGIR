@@ -282,7 +282,7 @@ test_that("nap settings validate their lengths and enable the required reports",
   expect_error(check_params(params_sleep = modifyList(sleep, list(possible_nap_window = 12))),
                "possible_nap_window.*length 2 is expected")
   expect_error(check_params(params_sleep = modifyList(sleep, list(possible_nap_dur = 10))),
-               "possible_nap_dur.*length 2 is expected")
+               "possible_nap_dur.*length of at least 2 is expected")
 
   sleep$possible_nap_window = c(12, 16)
   sleep$possible_nap_dur = c(10, 90)
