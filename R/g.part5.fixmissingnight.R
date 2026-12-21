@@ -48,7 +48,7 @@ g.part5.fixmissingnight = function(summarysleep, sleeplog = c(), ID) {
         newnight$sleeplog_used = 0
         newnight$guider = "nosleeplog_accnotworn"
         if (length(sleeplogonset) != 0 & length( sleeplogwake) != 0) {
-          if (is.na(sleeplogonset) == FALSE & is.na(sleeplogonset) == FALSE) {
+          if (!is.na(sleeplogonset) && !is.na(sleeplogwake)) {
             sleeplogonset_hr = clock2numtime(sleeplogonset)
             sleeplogwake_hr= clock2numtime(sleeplogwake)
             newnight$sleeponset = newnight[,guider_onset] = sleeplogonset_hr
