@@ -36,6 +36,8 @@
 
 - Visual reports: Show the full recorded interval on partial days, calculate the valid data fraction over that interval and handle recordings without events.
 
+- Documentation: Clarified in chapter 9 vignette that the first night in the basic sleeplog corresponds to the first night overlapping with timestamp 00:00:00. #1511
+
 # CHANGES IN GGIR VERSION 3.4-0
 
 - Part 1 + 2 + 5: Expanded external function embedding to support multiple output columns with independent output and report types. #1550
