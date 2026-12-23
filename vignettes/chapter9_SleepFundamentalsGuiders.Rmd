@@ -81,7 +81,7 @@ Example of a basic sleeplog:
 
 - First row: The first row of the spreadsheet needs to be filled with column names. For the basic sleep log format it does not matter what these column names are.
 
-- The first night in the basic sleeplog is assumed to correspond to the first recorded night in the accelerometer recording. If you know that sleep log start on a later day then make sure then add columns with labels but without timestamps. Note that by recorded night we mean that there is data regardless of whether the data is valid. So, if the participant does not wear the accelerometer the first night then that is still the first night in the recording.
+- The first night in the basic sleeplog is assumed to correspond to the first recorded night in the accelerometer recording, which is any night that overlaps with timestamp 00:00:00. In other words, if your recording starts in the afternoon of May 7th then the night between May 7th and May 8th is the first night, and if your recording starts at 00:00:00 on May 7th then the night between May 6th and May 7th is your first night. If you know that sleep log start on a later day then make sure then add columns with labels but without timestamps. Note that by recorded night we mean that there is data regardless of whether the data is valid. So, if the participant does not wear the accelerometer the first night then that is still the first night in the recording.
 
 #### Advanced sleep log
 
